@@ -87,3 +87,7 @@ dialog input {font:inherit; min-width:0; accent-color:var(--destaque)}
 dialog button {display:block; width:100%; min-height:46px; margin-top:8px;border-radius:8px;background:#403e47}
 dialog button:last-child {color:var(--destaque); background:none}
 .filtros + p {margin-top:24px}
+.dia {position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--destaque);font-weight:600;white-space:nowrap}
+.dia input {position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.dia:focus-within {outline:1px solid var(--destaque);outline-offset:2px}
+@media (max-width:380px) {dialog label {flex-wrap:wrap;gap:0 6px}}

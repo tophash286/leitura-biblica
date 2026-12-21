@@ -49,16 +49,35 @@ function atualizarSelecao(){
   }
 }
 
+function toqueRapido(botao,n){
+  const estado=dados.livros[livro.id][n-1].estado;
+  if(estado===2 && !confirm('Reiniciar a leitura de '+livro.nome+' '+n+'? A data de conclusão será apagada.')) return;
+  const novo=(estado+1)%3;
+  alterarGrupo(dados,livro.id,[n],novo,dataLocal());
+  botao.dataset.estado=String(novo);
+  botao.setAttribute('aria-label','Capítulo '+n+', '+estados[novo]);
+}
+
 function perguntar(numeros,todos=false){
   const caps=dados.livros[livro.id];
   const unico=numeros.length===1 && !todos;
   const anterior=unico && caps[numeros[0]-1].conclusao;
   const titulo=todos?'Livro inteiro':unico?'Capítulo '+numeros[0]:numeros.length+' capítulos';
   modal.innerHTML=`<h2 id="pergunta">${livro.nome} · ${titulo}</h2>
-    <label>Data de conclusão<input type="date" value="${anterior||dataLocal()}"></label>
+    <label>Data de conclusão<span class="dia"><span id="diaTexto"></span>
+      <input aria-label="Alterar data de conclusão" type="date" value="${anterior||dataLocal()}"></span></label>
     ${todos && caps.some(c=>c.conclusao)?'<label>Preservar datas anteriores<input type="checkbox" checked></label>':''}
     <button data-estado="2">Concluído</button><button data-estado="1">Em progresso</button>
     <button data-estado="0">Reiniciar</button><button>Cancelar</button>`;
+  const campo=modal.querySelector('[type=date]');
+  function mostrarDia(){
+    const dia=campo.value;
+    modal.querySelector('#diaTexto').textContent=dia
+      ? (dia===dataLocal()?'Hoje · ':'')+dia.split('-').reverse().join('/')
+      : 'Escolher data';
+  }
+  campo.onchange=mostrarDia;
+  mostrarDia();
   modal.onclick=e=>{
     const botao=e.target.closest('button');
     if(!botao) return;
@@ -76,6 +95,7 @@ function perguntar(numeros,todos=false){
     menu.hidden=false;
     painel.innerHTML=capitulos();
   };
+  modal.querySelector('button').autofocus=true;
   modal.showModal();
 }
 
@@ -114,7 +134,7 @@ painel.onclick=e=>{
   if(b.id==='selecionar'||b.id==='cancelar') selecao=selecao?null:new Set();
   else if(b.dataset.cap){
     const n=+b.dataset.cap;
-    if(!selecao) return perguntar([n]);
+    if(!selecao) return toqueRapido(b,n);
     if(selecao.has(n)) selecao.delete(n);
     else selecao.add(n);
   }
