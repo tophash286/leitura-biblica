@@ -3,7 +3,7 @@
 Acompanhar a leitura dos 66 livros no iPhone. A aplicação regista o progresso sem incluir o texto bíblico.
 
 ## Funcionalidades
-- RF01 — Abrir na Bíblia. Barra inferior fixa com Bíblia, Histórico e Backup.
+- RF01 — Abrir na Bíblia. As três telas principais compartilham um cabeçalho fixo com título azul centralizado. Na lista de livros, mostrar “Leitura bíblica” acima dos filtros. Dentro do livro, manter o nome e os controles de navegação. Barra inferior fixa com Bíblia, Histórico e Backup.
 - RF02 — Grelha escura de seis colunas. Usar as siglas de livros.js. Separar Escrituras Hebraico-Aramaicas e Escrituras Gregas Cristãs. Filtros superiores Todos, Em progresso e Concluídos. Começar em Todos. Usar desenho próprio, sem reproduzir a interface de referência.
 - RF03 — Tocar num livro abre os capítulos numerados em seis colunas. Cinza significa não iniciado, laranja em progresso e verde concluído. Inclusive as caixas cinza são interativas. Identificar também os estados por texto acessível.
 - RF04 — Um toque avança de cinza para laranja e de laranja para verde, registando a data local nesse segundo toque. No verde, confirmar antes de reiniciar e remover a data. Cancelar mantém a conclusão. No modo de seleção, Alterar abre o menu mesmo para um único capítulo. Mostrar a data como texto, com hoje por padrão ou a data existente numa conclusão individual. Abrir o seletor apenas ao tocar na data.

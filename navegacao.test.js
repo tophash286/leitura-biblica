@@ -21,6 +21,7 @@ test('Navegação simulada pelas três abas e pelos 66 livros',async()=>{
   await import('./'+src);
   const abrir=hash=>{location.hash=hash; mudar();return painel.innerHTML};
   assert.equal(painel.innerHTML.match(/href="#livro/g).length,66);
+  assert.ok(painel.innerHTML.includes('<header><h1>Leitura bíblica</h1></header><div class="filtros">'));
   for(const livro of livros){
     const html=abrir('#livro/'+livro.id);
     assert.ok(html.includes(livro.nome));
@@ -31,10 +32,10 @@ test('Navegação simulada pelas três abas e pelos 66 livros',async()=>{
   globalThis.scrollY=160;
   abrir('#livro/19');
   globalThis.scrollY=940;
-  assert.match(abrir('#historico'),/Histórico/);
+  assert.ok(abrir('#historico').startsWith('<header><h1>Histórico</h1></header>'));
   assert.equal(abas[0].hash,'#livro/19');
   const backup=abrir('#backup');
-  assert.match(backup,/Backup/);
+  assert.ok(backup.startsWith('<header><h1>Backup</h1></header>'));
   assert.ok(backup.includes('Versão do app</h2><p class="ultima">v'+numero+'</p></section>'));
   assert.ok(backup.indexOf('Versão do app')>backup.indexOf('Apagar todo o progresso'));
   assert.match(abrir(abas[0].hash),/data-cap="150"/);
