@@ -1,0 +1,57 @@
+# Plano de implementação · 1.0
+
+Ler SPEC.md e ACCEPTANCE.md antes de iniciar. Concluir uma etapa por vez e registar testes e pendências.
+
+
+## Etapa 1 — Dados
+
+- [x] T01 — Catálogo canónico
+- [x] T02 — Siglas e quantidades de capítulos
+- [x] T03 — Estrutura de estados e datas
+- [x] T04 — Cálculo do estado dos livros
+
+## Etapa 2 — Interface
+
+- [x] T05 — Estrutura HTML
+- [x] T06 — Tema escuro
+- [x] T07 — Grelha responsiva de seis colunas
+- [x] T08 — Barras de navegação
+- [x] T09 — Navegação livros e capítulos
+
+## Etapa 3 — Interatividade
+
+- [x] T10 — Alteração individual na interface
+- [x] T11 — Seletor de datas
+- [x] T12 — Seleção múltipla
+- [x] T13 — Ações de livro inteiro
+- [x] T14 — Filtros
+
+## Etapa 4 — Persistência
+
+- [ ] T15 — Gravação automática
+- [ ] T16 — Recuperação ao abrir
+- [ ] T17 — Histórico
+- [ ] T18 — Exportação e importação JSON
+- [ ] T19 — Validação integral do backup
+- [ ] T20 — Lembrete e exclusão integral
+
+## Etapa 5 — Offline
+
+- [ ] T21 — Service Worker
+- [ ] T22 — Versões de cache
+- [ ] T23 — Teste sem rede
+
+## Etapa 6 — Validação e publicação
+
+- [ ] T24 — Executar CA01–15
+- [ ] T25 — Testar no Safari do iPhone
+- [ ] T26 — Corrigir e repetir testes
+- [ ] T27 — Publicar no GitHub Pages
+
+Etapa 1 validada com node --test (5 testes aprovados).
+
+Etapa 2 implementada. Seis testes em Node, incluindo navegação simulada. Validação visual em Safari pendente. Filtros e capítulos ainda sem ações. Histórico e Backup mostram apenas os painéis iniciais. Próxima etapa: T10–T14.
+
+Revisão 2.1: grade compacta, abas superiores fixas, siglas à esquerda, fundo escuro e seleção lilás. Ações dos filtros previstas em T14.
+
+Etapa 3: 8 testes em Node aprovados. Conferir toque prolongado e seletores no Safari. Dados temporários até à etapa 4.

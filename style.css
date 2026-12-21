@@ -27,7 +27,7 @@ main { max-width: 600px; margin: auto; padding: 0 var(--margem) calc(88px + var(
   display: grid; grid-template-columns: 25fr 40fr 35fr;
   align-items: center;
 }
-.filtros span {
+.filtros button {
   position: relative; display: grid; place-items: center;
   min-height: 46px; text-transform: uppercase;
   font-size: clamp(11px,3.55vw,16px);
@@ -36,7 +36,7 @@ main { max-width: 600px; margin: auto; padding: 0 var(--margem) calc(88px + var(
 .ativo { color: var(--destaque); font-weight: 700 }
 .ativo::after { content: ""; position: absolute; inset: auto 10% 0; height: 3px; background: currentColor }
 h1 { margin: 0; padding-block: 20px; font-size: 23px }
-header h1 { font-size: 18px; text-align:center; padding: 10px 0; grid-column: 2/4; margin-right: 33.333% }
+header h1 { font-size: 18px; text-align:center; padding: 10px 0; grid-column: 2 }
 .voltar { display: flex; align-items: center; min-height: 46px; padding-left: 14px; gap: 7px; color: var(--destaque) }
 .voltar::before { content:""; width:9px; height:9px; border-left:2px solid; border-bottom:2px solid; transform:rotate(45deg) }
 h2 {
@@ -65,3 +65,25 @@ nav a { width:min(33.333%,200px); display:grid; justify-items:center; gap:5px; p
 nav a[aria-current] { color:var(--destaque); background:#302c36 }
 svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round }
 p { color:#bdb9c4; line-height:1.55; margin:0 }
+
+button { font:inherit; color:inherit; border:0; padding:0; background:none; cursor:pointer; touch-action:manipulation }
+header {grid-template-columns:24% 52% 24%}
+header button {height:46px; font-size:22px; color:var(--destaque)}
+[data-estado="1"] {background:#ae5014}
+[data-estado="2"] {background:#237650}
+button.caixa { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none }
+button.caixa[aria-pressed=true] {outline:3px solid var(--destaque);outline-offset:-3px}
+button:active {opacity:.78}
+.acoes {display:flex;align-items:center;justify-content:space-between}
+.acoes button, .selecao button {color:var(--destaque);min-height:44px;font-size:15px}
+.acoes button {margin-top:14px}
+.selecao {position:fixed; bottom:0; left:0; right:0; z-index:4; background:#252427;display:flex;align-items:center;justify-content:space-around;padding:9px 0 calc(9px + var(--base))}
+.selecao[hidden],nav[hidden]{display:none}
+dialog {width:min(92%,390px); color:inherit; background:#242329; border:1px solid #47454e; padding:19px; border-radius:17px}
+dialog::backdrop {background:#000a}
+dialog h2 {margin:0 0 15px;text-transform:none;font-size:20px}
+dialog label {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0;font-size:15px}
+dialog input {font:inherit; min-width:0; accent-color:var(--destaque)}
+dialog button {display:block; width:100%; min-height:46px; margin-top:8px;border-radius:8px;background:#403e47}
+dialog button:last-child {color:var(--destaque); background:none}
+.filtros + p {margin-top:24px}
