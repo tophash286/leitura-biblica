@@ -20,3 +20,12 @@ test('Text and reading status contrast',()=>{
     accent:['header','active-tab','dialog','bar'],secondary:['background'],danger:['danger-background']
   })) for(const background of backgrounds) assert.ok((luminance(text)+.05)/(luminance(background)+.05)>=4.5,text+' / '+background);
 });
+
+test('Site icon matches the active Bible tab without text',()=>{
+  const svg=read('icon.svg');
+  const path=read('index.html').match(/href="#biblia".*?<path d="([^"]+)"/)[1];
+  assert.ok(svg.includes('d="'+path+'"'));
+  assert.ok(svg.includes('stroke="#'+colors.accent+'"'));
+  assert.ok(svg.includes('fill="#'+colors['active-tab']+'"'));
+  assert.doesNotMatch(svg,/<text/);
+});

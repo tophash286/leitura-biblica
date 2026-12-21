@@ -1,9 +1,9 @@
 // Install the complete version before replacing the previous one.
-const version='5.1';
+const version='5.2';
 const base=self.registration.scope;
 const prefix='leitura-biblica:'+base+':';
 const name=prefix+version;
-const files=['index.html','style.css?v='+version,'app.js?v='+version,'books.js','reading.js','storage.js','i18n.js','pt-PT.js','offline.js'];
+const files=['index.html','style.css?v='+version,'app.js?v='+version,'books.js','reading.js','storage.js','i18n.js','pt-PT.js','offline.js','icon.svg','apple-touch-icon.png'];
 const urls=files.map(path=>new URL(path,base).href);
 
 self.addEventListener('install',event=>{
