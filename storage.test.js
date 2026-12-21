@@ -50,6 +50,9 @@ test('CA08,10,11,15 | recarga, exportação, exclusão e restauração simuladas
   await import('./app.js?segundo');
   assert.match(painel.innerHTML,/data-cap="1" data-estado="2"/);
   assert.match(painel.innerHTML,/data-cap="2" data-estado="1"/);
+  location.hash='#historico';mudar();
+  assert.match(painel.innerHTML,/data-registro="1" data-numero="1"/);
+  assert.doesNotMatch(painel.innerHTML,/data-estado="2"/);
   location.hash='#backup';mudar();
   await clicar('exportar');
   const salvo=localStorage.valor;
