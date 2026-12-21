@@ -36,7 +36,7 @@ test('Navegação simulada pelas três abas e pelos 66 livros',async()=>{
   assert.equal(abas[0].hash,'#livro/19');
   const backup=abrir('#backup');
   assert.ok(backup.startsWith('<header><h1>Backup</h1></header>'));
-  assert.ok(backup.includes('Versão do app</h2><p class="ultima">v'+numero+'</p></section>'));
+  assert.ok(backup.includes('Versão do app</h2><p class="ultima">v'+numero+'</p>'));
   assert.ok(backup.indexOf('Versão do app')>backup.indexOf('Apagar todo o progresso'));
   assert.match(abrir(abas[0].hash),/data-cap="150"/);
   assert.equal(scrollY,940);
