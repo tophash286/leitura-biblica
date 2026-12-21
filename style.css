@@ -16,17 +16,17 @@ body {
 a { color: inherit; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 a:focus-visible { outline: 2px solid var(--destaque); outline-offset: -2px }
 h1:focus { outline: none }
-.acessivel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0 }
 main { max-width: 600px; margin: auto; padding: 0 var(--margem) calc(88px + var(--base)) }
+.topo-livros, main > header {position:sticky;top:0;z-index:1}
 .filtros, header {
-  position: sticky; top: 0; z-index: 1;
   margin-inline: calc(-1 * var(--margem));
-  padding-top: var(--topo);
+
   background: #14181d;
   border-bottom: 1px solid #3e4650;
   display: grid; grid-template-columns: 25fr 40fr 35fr;
   align-items: center;
 }
+header {padding-top:var(--topo)}
 .filtros button {
   position: relative; display: grid; place-items: center;
   min-height: 46px; text-transform: uppercase;
@@ -86,7 +86,7 @@ dialog label {display:flex; align-items:center; justify-content:space-between; g
 dialog input {font:inherit; min-width:0; accent-color:var(--destaque)}
 dialog button {display:block; width:100%; min-height:46px; margin-top:8px;border-radius:8px;background:#37424e}
 dialog button:last-child {color:var(--destaque); background:none}
-.filtros + p {margin-top:24px}
+.topo-livros + p {margin-top:24px}
 .dia {position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--destaque);font-weight:600;white-space:nowrap}
 .dia input {position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .dia:focus-within {outline:1px solid var(--destaque);outline-offset:2px}

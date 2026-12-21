@@ -59,3 +59,5 @@ Etapa 3: 8 testes em Node aprovados. Conferir toque prolongado e seletores no Sa
 3.1 — Toque rápido e data opcional. Validar CA16 e CA17 no Safari. Sem persistência até à etapa 4.
 
 Etapa 4 implementada. 13 testes em Node aprovados, incluindo simulações de recarga e backup. Validar o compartilhamento e a restauração no Safari. Próxima etapa T21–23.
+
+Revisões 4.1–4.3 — Controle de versão, navegação entre abas, tema azul e cabeçalho comum. Validação visual pelo usuário a cada versão no iPhone. Testar CA20 na 4.3. Próxima etapa funcional T21–23, uso offline.

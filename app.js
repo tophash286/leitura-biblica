@@ -36,18 +36,21 @@ function modificar(id,...args){
   return salvar(novo);
 }
 const formatar=dia=>dia.split('-').reverse().join('/');
+function cabecalho(titulo){
+  return `<header><h1>${titulo}</h1></header>`;
+}
 function telaHistorico(){
   const secoes=historico(dados).map(([dia,lista])=>
     `<section><h2>${dia===dataLocal()?'Hoje · ':''}${formatar(dia)}</h2>
       <div class="grelha registros">${lista.map(({livro:l,n})=>
         `<button class="caixa" data-registro="${l.id}" data-numero="${n}" aria-label="Editar data de ${l.nome} ${n}">${l.sigla} ${n}</button>`).join('')}</div></section>`).join('');
-  return '<header><h1>Histórico</h1></header>'+(secoes?
+  return cabecalho('Histórico')+(secoes?
     '<p class="dica">Toque num capítulo para alterar a data.</p>'+secoes:
     '<h2>Leituras concluídas</h2><p>Os capítulos concluídos aparecerão aqui, agrupados por dia.</p>');
 }
 const versaoApp=new URL(import.meta.url).searchParams.get('v');
 function telaBackup(){
-  return `<header><h1>Backup</h1></header>
+  return `${cabecalho('Backup')}
     <section><h2>Cópia de segurança</h2>
     <div class="arquivos">
     <button id="exportar"><svg viewBox="0 0 24 24"><path d="M4 15v6h16v-6M12 16V3m-6 6 6-6 6 6"/></svg>Exportar</button>
@@ -132,7 +135,7 @@ function lista(){
     }).join('');
     return itens ? `<section><h2>${titulo}</h2><div class="grelha">${itens}</div></section>` : '';
   }).join('');
-  return `<h1 class="acessivel">Leitura bíblica</h1><div class="filtros">${botoes}</div>${secoes || '<p>Sem livros neste filtro.</p>'}`;
+  return `<div class="topo-livros">${cabecalho('Leitura bíblica')}<div class="filtros">${botoes}</div></div>${secoes || '<p>Sem livros neste filtro.</p>'}`;
 }
 
 function capitulos(){
