@@ -11,7 +11,7 @@ test('Navegação simulada pelas três abas e pelos 66 livros',async()=>{
   Object.assign(globalThis,{
     document:{querySelector:()=>painel,querySelectorAll:()=>abas},
     history:{},location:{hash:''},scrollY:0,scrollTo(){},
-    window:{addEventListener:(evento,fn)=>{if(evento==='hashchange') mudar=fn}}
+    window:{localStorage:{getItem(){return this.valor??null},setItem(k,v){this.valor=v}},addEventListener:(evento,fn)=>{if(evento==='hashchange') mudar=fn}}
   });
   await import('./app.js');
   const abrir=hash=>{location.hash=hash; mudar();return painel.innerHTML};

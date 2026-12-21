@@ -6,7 +6,7 @@ Acompanhar a leitura dos 66 livros no iPhone. A aplicação regista o progresso 
 - RF01 — Abrir na Bíblia. Barra inferior fixa com Bíblia, Histórico e Backup.
 - RF02 — Grelha escura de seis colunas. Usar as siglas de livros.js. Separar Escrituras Hebraico-Aramaicas e Escrituras Gregas Cristãs. Filtros superiores Todos, Em progresso e Concluídos. Começar em Todos. Usar desenho próprio, sem reproduzir a interface de referência.
 - RF03 — Tocar num livro abre os capítulos numerados em seis colunas. Cinza significa não iniciado, laranja em progresso e verde concluído. Inclusive as caixas cinza são interativas. Identificar também os estados por texto acessível.
-- RF04 — Tocar num capítulo oferece Concluído, Em progresso, Reiniciar e Cancelar. Ao concluir, sugerir a data local de hoje e permitir outra data. Ao editar, mostrar a data existente.
+- RF04 — Um toque avança de cinza para laranja e de laranja para verde, registando a data local nesse segundo toque. No verde, confirmar antes de reiniciar e remover a data. Cancelar mantém a conclusão. No modo de seleção, Alterar abre o menu mesmo para um único capítulo. Mostrar a data como texto, com hoje por padrão ou a data existente numa conclusão individual. Abrir o seletor apenas ao tocar na data.
 - RF05 — Toque prolongado inicia seleção múltipla. Toques adicionais alternam a seleção. Aplicar estado e, quando pertinente, data só à seleção. Cancelar descarta a operação.
 - RF06 — Menu ⋯ do livro permite alterar o livro inteiro com confirmação. Ao concluir, escolher data e preservar por padrão datas anteriores ou substituí-las explicitamente. Em progresso e Reiniciar afetam todos os capítulos e removem as datas. Avisar antes de confirmar.
 - RF07 — Histórico de conclusões agrupado por dia, mais recente primeiro, com edição da data. Exibir DD/MM/AAAA.
@@ -26,4 +26,4 @@ HTML, CSS e JavaScript em módulos, sem dependências externas. GitHub Pages por
 
 livros.js contém o catálogo em ordem canónica. leitura.js contém as regras independentes do navegador. criarProgresso() devolve um objeto com versao, inicio, ultimaExportacao e livros. As chaves são os números canónicos 1–66. Cada valor é um vetor de capítulos com estado e conclusao (AAAA-MM-DD ou null). O primeiro elemento representa o capítulo 1. Os identificadores permanecem estáveis ao mudar a apresentação.
 
-Etapas seguintes: index.html, style.css, app.js, storage.js e sw.js. Não colocar dados pessoais ou cópias de segurança no repositório público.
+storage.js valida os dados e agrupa o histórico. Próxima etapa offline com sw.js. Não colocar dados pessoais ou cópias de segurança no repositório público.
