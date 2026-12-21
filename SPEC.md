@@ -33,3 +33,5 @@ A última seção de Backup mostra a versão do módulo carregado, mesmo sem red
 
 ## Navegação e cores
 Durante a sessão, a aba Bíblia retoma o livro e a rolagem anteriores ao sair para Histórico ou Backup. O link Livros retorna à lista com a posição e o filtro preservados. Azul indica navegação, seleção e ações. Verde e laranja indicam estados na Bíblia. No Histórico, cada conclusão usa uma caixa neutra com marca azul.
+
+O padrão de cores, tipografia, componentes e interação está em [DESIGN.md](DESIGN.md).
