@@ -1,7 +1,115 @@
 import {livros} from './livros.js';
 import {criarProgresso,estadoLivro,alterarGrupo,dataLocal} from './leitura.js';
 
-const dados=criarProgresso();
+import {chave,lerBackup,lembrar,historico} from './storage.js';
+
+let dados=criarProgresso(), anteriorSalvo=null, bloqueado=false;
+try{
+  anteriorSalvo=window.localStorage.getItem(chave);
+  if(anteriorSalvo!==null) dados=lerBackup(anteriorSalvo);
+  else salvar(dados);
+}catch{
+  bloqueado=true;
+  alert('Não foi possível ler o progresso. A gravação está bloqueada para proteger os dados. Verifique o armazenamento ou importe uma cópia válida.');
+}
+function salvar(novo,substituir=false){
+  try{
+    if(bloqueado && !substituir) throw Error();
+    if(window.localStorage.getItem(chave)!==anteriorSalvo){
+      alert('Outra aba alterou o progresso. Recarregue a página antes de continuar.');
+      return false;
+    }
+    const texto=JSON.stringify(novo);
+    window.localStorage.setItem(chave,texto);
+    anteriorSalvo=texto;
+    dados=novo;
+    bloqueado=false;
+    return true;
+  }catch{
+    alert('Não foi possível salvar. Verifique o armazenamento do navegador. Nenhuma alteração foi aplicada.');
+    return false;
+  }
+}
+function modificar(id,...args){
+  const novo={...dados,livros:{...dados.livros}};
+  alterarGrupo(novo,id,...args);
+  return salvar(novo);
+}
+const formatar=dia=>dia.split('-').reverse().join('/');
+function telaHistorico(){
+  const secoes=historico(dados).map(([dia,lista])=>
+    `<section><h2>${dia===dataLocal()?'Hoje · ':''}${formatar(dia)}</h2>
+      <div class="grelha registros">${lista.map(({livro:l,n})=>
+        `<button class="caixa" data-estado="2" data-registro="${l.id}" data-numero="${n}" aria-label="Editar data de ${l.nome} ${n}">${l.sigla} ${n}</button>`).join('')}</div></section>`).join('');
+  return '<header><h1>Histórico</h1></header>'+(secoes?
+    '<p class="dica">Toque num capítulo para alterar a data.</p>'+secoes:
+    '<h2>Leituras concluídas</h2><p>Os capítulos concluídos aparecerão aqui, agrupados por dia.</p>');
+}
+function telaBackup(){
+  return `<header><h1>Backup</h1></header>
+    <section><h2>Cópia de segurança</h2>
+    <div class="arquivos">
+    <button id="exportar"><svg viewBox="0 0 24 24"><path d="M4 15v6h16v-6M12 16V3m-6 6 6-6 6 6"/></svg>Exportar</button>
+    <button id="importar"><svg viewBox="0 0 24 24"><path d="M4 15v6h16v-6M12 3v13m-6-6 6 6 6-6"/></svg>Importar</button></div>
+    <input type="file" id="arquivo" accept=".json,application/json" hidden>
+    <p class="dica">No iPhone, escolha Salvar em Arquivos e selecione o iCloud Drive. A importação substitui todo o progresso.</p></section>
+    <section><h2>Última exportação solicitada</h2>
+    <p class="ultima">${dados.ultimaExportacao?formatar(dados.ultimaExportacao):'Nenhuma exportação'}</p>
+    <p class="dica">Lembrete ao abrir após 30 dias. Confira se a cópia ficou salva no iCloud Drive.</p></section>
+    <section><h2>Dados neste dispositivo</h2><button id="apagar">Apagar todo o progresso</button></section>`;
+}
+async function exportar(){
+  if(bloqueado) return alert('Não há dados válidos para exportar.');
+  const dia=dataLocal(), origem=dados;
+  const arquivo=new File([JSON.stringify({...dados,ultimaExportacao:dia})],'leitura-biblica-'+dia+'.json',{type:'application/json'});
+  const envio={files:[arquivo]};
+  try{
+    if(navigator.share && navigator.canShare?.(envio)) await navigator.share(envio);
+    else baixar(arquivo);
+  }catch(e){
+    if(e.name==='AbortError') return;
+    baixar(arquivo);
+  }
+  if(origem===dados && salvar({...dados,ultimaExportacao:dia}) && atual==='#backup') painel.innerHTML=telaBackup();
+}
+function baixar(arquivo){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(arquivo);
+  link.download=arquivo.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+async function importar(arquivo){
+  if(!arquivo) return;
+  let copia;
+  try{
+    if(arquivo.size>2000000) throw Error();
+    copia=lerBackup(await arquivo.text());
+  }catch{return alert('Backup inválido ou incompatível. O progresso foi mantido.')}
+  if(atual==='#backup' && confirm('Substituir todo o progresso e o histórico pelos dados deste arquivo?') && salvar(copia,true)) navegar();
+}
+function editarData(id,n){
+  const dia=dados.livros[id][n-1].conclusao;
+  modal.innerHTML=`<h2 id="pergunta">${livros[id-1].nome} ${n}</h2>
+    <label>Data de conclusão<input aria-label="Data de conclusão" type="date" value="${dia}"></label>
+    <button id="salvarDia" autofocus>Salvar data</button><button>Cancelar</button>`;
+  modal.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b) return;
+    if(b.id!=='salvarDia') return modal.close();
+    try{
+      if(modificar(id,[n],2,modal.querySelector('input').value)){
+        modal.close();
+        painel.innerHTML=telaHistorico();
+        painel.querySelector(`[data-registro="${id}"][data-numero="${n}"]`).scrollIntoView({block:'center'});
+      }
+    }catch{alert('Escolha uma data válida.')}
+  };
+  modal.showModal();
+}
+
 const painel=document.querySelector('#painel');
 const abas=document.querySelectorAll('nav a');
 const modal=document.querySelector('dialog');
@@ -53,7 +161,7 @@ function toqueRapido(botao,n){
   const estado=dados.livros[livro.id][n-1].estado;
   if(estado===2 && !confirm('Reiniciar a leitura de '+livro.nome+' '+n+'? A data de conclusão será apagada.')) return;
   const novo=(estado+1)%3;
-  alterarGrupo(dados,livro.id,[n],novo,dataLocal());
+  if(!modificar(livro.id,[n],novo,dataLocal())) return;
   botao.dataset.estado=String(novo);
   botao.setAttribute('aria-label','Capítulo '+n+', '+estados[novo]);
 }
@@ -88,7 +196,7 @@ function perguntar(numeros,todos=false){
     const preservar=modal.querySelector('[type=checkbox]')?.checked;
     if(todos && !confirm('Aplicar «'+botao.textContent+'» a todo o livro de '+livro.nome+'?'+
       (estado===2?'':' As datas de conclusão serão apagadas.'))) return;
-    try{alterarGrupo(dados,livro.id,numeros,estado,dia,preservar)}
+    try{if(!modificar(livro.id,numeros,estado,dia,preservar)) return}
     catch{alert('Verifique a data.');return}
     modal.close();
     selecao=null;
@@ -128,6 +236,18 @@ painel.onclick=e=>{
     scrollTo(0,0);
     return;
   }
+  if(b.dataset.registro) return editarData(+b.dataset.registro,+b.dataset.numero);
+  if(b.id==='exportar') return exportar();
+  if(b.id==='importar'){
+    const campo=painel.querySelector('#arquivo');
+    campo.value='';
+    campo.onchange=()=>importar(campo.files[0]);
+    return campo.click();
+  }
+  if(b.id==='apagar'){
+    if(confirm('Apagar todo o progresso e o histórico deste dispositivo? Esta ação não pode ser desfeita.') && salvar(criarProgresso(),true)) navegar();
+    return;
+  }
   if(!livro) return;
   if(b.id==='inteiro') return perguntar(Array.from({length:livro.capitulos},(_,i)=>i+1),true);
   if(b.id==='editar') return perguntar([...selecao]);
@@ -155,8 +275,8 @@ function navegar(){
     else item.removeAttribute('aria-current');
   }
   if(livro) painel.innerHTML=capitulos();
-  else if(atual==='#historico') painel.innerHTML='<h1>Histórico</h1><p>O histórico estará disponível na etapa 4.</p>';
-  else if(atual==='#backup') painel.innerHTML='<h1>Backup</h1><p>A importação e a exportação estarão disponíveis na etapa 4.</p>';
+  else if(atual==='#historico') painel.innerHTML=telaHistorico();
+  else if(atual==='#backup') painel.innerHTML=telaBackup();
   else painel.innerHTML=lista();
   const titulo=painel.querySelector('h1');
   document.title=titulo.textContent;
@@ -167,3 +287,5 @@ function navegar(){
 history.scrollRestoration='manual';
 window.addEventListener('hashchange',navegar);
 navegar();
+
+if(!bloqueado && lembrar(dados) && confirm('Já passaram 30 dias ou mais. Abrir Backup para salvar uma cópia do progresso?')) location.hash='#backup';
