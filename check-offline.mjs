@@ -6,11 +6,11 @@ import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 
 const root='/leitura-biblica/';
-const types={html:'text/html',css:'text/css',js:'text/javascript'};
+const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',png:'image/png'};
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   const name=path.slice(root.length)||'index.html';
-  if(!path.startsWith(root)||!/^([a-zA-Z0-9-]+)\.(html|css|js)$/.test(name)){
+  if(!path.startsWith(root)||!/^([a-zA-Z0-9-]+)\.(html|css|js|svg|png)$/.test(name)){
     res.writeHead(404).end();return;
   }
   res.setHeader('Content-Type',types[name.split('.')[1]]+'; charset=utf-8');
@@ -31,6 +31,15 @@ try{
   server.close();
   const offlinePage=await context.newPage();
   await offlinePage.goto(url);
+  for (const rel of ["icon","apple-touch-icon"]) {
+    const size = await offlinePage.locator("link[rel="+rel+"]").evaluate(async link => {
+      const image = new Image();
+      image.src = link.href;
+      await image.decode();
+      return image.naturalWidth;
+    });
+    assert.ok(rel === "icon" ? size > 0 : size === 180);
+  }
   await offlinePage.locator('[href="#livro/1"]').tap();
   const chapter=offlinePage.locator('[data-chapter="1"]');
   await chapter.tap();

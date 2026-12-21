@@ -30,7 +30,7 @@ jobs:
       - run: node --test
       - name: Check site files
         run: |
-          for f in index.html style.css app.js books.js reading.js storage.js i18n.js pt-PT.js offline.js sw.js; do
+          for f in index.html style.css app.js books.js reading.js storage.js i18n.js pt-PT.js offline.js icon.svg apple-touch-icon.png sw.js; do
             test -s "$f"
           done
           node --check app.js
@@ -69,7 +69,7 @@ jobs:
         if: steps.pages.outputs.source == 'workflow'
         run: |
           mkdir public
-          cp index.html style.css app.js books.js reading.js storage.js i18n.js pt-PT.js offline.js sw.js public/
+          cp index.html style.css app.js books.js reading.js storage.js i18n.js pt-PT.js offline.js icon.svg apple-touch-icon.png sw.js public/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.pages.outputs.source == 'workflow'
         with:

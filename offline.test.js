@@ -21,7 +21,7 @@ test('Cache and deployment match the current version',async()=>{
     await task;
   }
   assert.deepEqual(deleted,[prefix+'old']);
-  const expected=['index.html','style.css?v='+version,'app.js?v='+version,'books.js','reading.js','storage.js','i18n.js','pt-PT.js','offline.js'];
+  const expected=['index.html','style.css?v='+version,'app.js?v='+version,'books.js','reading.js','storage.js','i18n.js','pt-PT.js','offline.js','icon.svg','apple-touch-icon.png'];
   assert.deepEqual(Array.from(cachedUrls,u=>u.slice(base.length)),expected);
   const published=read('.github/workflows/testes.yml').match(/cp (.+) public[/]/)[1].split(' ');
   assert.deepEqual(published.sort(),[...expected.map(x=>x.split('?')[0]),'sw.js'].sort());
