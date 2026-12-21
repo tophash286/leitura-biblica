@@ -1,50 +1,50 @@
-// Cada versão instala o conjunto completo antes de substituir a anterior.
-const versao='5.0';
+// Install the complete version before replacing the previous one.
+const version='5.1';
 const base=self.registration.scope;
-const prefixo='leitura-biblica:'+base+':';
-const nome=prefixo+versao;
-const arquivos=['index.html','style.css?v='+versao,'app.js?v='+versao,'livros.js','leitura.js','storage.js'];
-const urls=arquivos.map(path=>new URL(path,base).href);
+const prefix='leitura-biblica:'+base+':';
+const name=prefix+version;
+const files=['index.html','style.css?v='+version,'app.js?v='+version,'books.js','reading.js','storage.js','i18n.js','pt-PT.js','offline.js'];
+const urls=files.map(path=>new URL(path,base).href);
 
-self.addEventListener('install',evento=>{
-  evento.waitUntil((async()=>{
-    const cache=await caches.open(nome);
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(name);
     await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
   })());
 });
 
-// A atualização aguarda o fechamento das abas que usam a versão anterior.
-self.addEventListener('activate',evento=>{
-  evento.waitUntil((async()=>{
-    const anteriores=(await caches.keys()).filter(k=>k.startsWith(prefixo)&&k!==nome);
-    await Promise.all(anteriores.map(k=>caches.delete(k)));
+// Wait for tabs using the previous version to close.
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const previous=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==name);
+    await Promise.all(previous.map(k=>caches.delete(k)));
     await self.clients.claim();
   })());
 });
 
-self.addEventListener('fetch',evento=>{
-  const req=evento.request;
+self.addEventListener('fetch',event=>{
+  const req=event.request;
   if(req.method!=='GET') return;
   const url=new URL(req.url);
   url.hash='';
   if(req.mode==='navigate') url.search='';
-  const alvo=url.href===base ? urls[0] : url.href;
-  if(!urls.includes(alvo)) return;
-  evento.respondWith((async()=>{
-    const cache=await caches.open(nome);
-    const salvo=await cache.match(alvo);
-    if(salvo) return salvo;
-    const resposta=await fetch(req);
-    if(resposta.ok) await cache.put(alvo,resposta.clone()).catch(()=>{});
-    return resposta;
+  const target=url.href===base ? urls[0] : url.href;
+  if(!urls.includes(target)) return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(name);
+    const saved=await cache.match(target);
+    if(saved) return saved;
+    const response=await fetch(req);
+    if(response.ok) await cache.put(target,response.clone()).catch(()=>{});
+    return response;
   })());
 });
 
-self.addEventListener('message',evento=>{
-  if(evento.data!=='verificar' || !evento.ports[0]) return;
-  evento.waitUntil((async()=>{
-    const cache=await caches.open(nome);
-    const itens=await Promise.all(urls.map(url=>cache.match(url)));
-    evento.ports[0].postMessage(itens.every(Boolean)?versao:null);
+self.addEventListener('message',event=>{
+  if(event.data!=='verify' || !event.ports[0]) return;
+  event.waitUntil((async()=>{
+    const cache=await caches.open(name);
+    const items=await Promise.all(urls.map(url=>cache.match(url)));
+    event.ports[0].postMessage(items.every(Boolean)?version:null);
   })());
 });
