@@ -1,0 +1,82 @@
+name: Testes e publicação
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node --test
+      - name: Conferir arquivos do site
+        run: |
+          for f in index.html style.css app.js livros.js leitura.js storage.js; do
+            test -s "$f"
+          done
+          node --check app.js
+
+  preparar:
+    needs: testes
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      origem: ${{ steps.pages.outputs.origem }}
+    steps:
+      - name: Conferir origem do Pages
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          origem=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "origem=$origem" >> "$GITHUB_OUTPUT"
+          if [ "$origem" != workflow ]; then
+            echo "O Pages ainda publica pela branch. Para usar este fluxo, selecione GitHub Actions em Settings > Pages." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.pages.outputs.origem == 'workflow'
+        with:
+          persist-credentials: false
+      - name: Separar arquivos públicos
+        if: steps.pages.outputs.origem == 'workflow'
+        run: |
+          mkdir public
+          cp index.html style.css app.js livros.js leitura.js storage.js public/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.pages.outputs.origem == 'workflow'
+        with:
+          path: public
+
+  publicar:
+    needs: preparar
+    if: needs.preparar.outputs.origem == 'workflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deploy

@@ -17,3 +17,11 @@ Testes do modelo de dados com Node.js 24: executar `node --test` na pasta do pro
 - CA13 — Conclusões aparecem agrupadas por data decrescente. Editar muda o agrupamento. Reiniciar retira a entrada.
 - CA14 — Com livros nos três estados, validar cada filtro. Todos repõe a lista integral.
 - CA15 — Cancelar a exclusão mantém o progresso. Confirmar deixa todos os capítulos cinza e o histórico vazio.
+
+## Revisão 3.1
+- CA16 — Tocar duas vezes, em sequência, num capítulo cinza. Deve passar por laranja e ficar verde com data local, sem abrir o menu. No terceiro toque, cancelar mantém a data e confirmar elimina-a.
+- CA17 — Manter pressionado e soltar seleciona sem alterar o estado. Alterar (1) abre o menu sem calendário. Apenas tocar na data abre o seletor. Confirmar uma nova data e conferir ao reabrir.
+
+## Etapa 4
+- CA18 — No Safari, exportar, salvar em Arquivos no iCloud Drive e conferir o JSON. Alterar um capítulo e importar a cópia. Verificar a restauração da data original.
+- CA19 — Abrir duas abas, alterar na primeira e tentar gravar na segunda. A segunda deve solicitar recarga sem sobrescrever o progresso.

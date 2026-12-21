@@ -28,12 +28,12 @@ Ler SPEC.md e ACCEPTANCE.md antes de iniciar. Concluir uma etapa por vez e regis
 
 ## Etapa 4 — Persistência
 
-- [ ] T15 — Gravação automática
-- [ ] T16 — Recuperação ao abrir
-- [ ] T17 — Histórico
-- [ ] T18 — Exportação e importação JSON
-- [ ] T19 — Validação integral do backup
-- [ ] T20 — Lembrete e exclusão integral
+- [x] T15 — Gravação automática
+- [x] T16 — Recuperação ao abrir
+- [x] T17 — Histórico
+- [x] T18 — Exportação e importação JSON
+- [x] T19 — Validação integral do backup
+- [x] T20 — Lembrete e exclusão integral
 
 ## Etapa 5 — Offline
 
@@ -55,3 +55,7 @@ Etapa 2 implementada. Seis testes em Node, incluindo navegação simulada. Valid
 Revisão 2.1: grade compacta, abas superiores fixas, siglas à esquerda, fundo escuro e seleção lilás. Ações dos filtros previstas em T14.
 
 Etapa 3: 8 testes em Node aprovados. Conferir toque prolongado e seletores no Safari. Dados temporários até à etapa 4.
+
+3.1 — Toque rápido e data opcional. Validar CA16 e CA17 no Safari. Sem persistência até à etapa 4.
+
+Etapa 4 implementada. 13 testes em Node aprovados, incluindo simulações de recarga e backup. Validar o compartilhamento e a restauração no Safari. Próxima etapa T21–23.
