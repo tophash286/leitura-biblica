@@ -4,7 +4,7 @@ Acompanhar a leitura dos 66 livros no iPhone. A aplicação regista o progresso 
 
 ## Funcionalidades
 - RF01 — Abrir na Bíblia. As três telas principais compartilham um cabeçalho fixo com título azul centralizado. Na lista de livros, mostrar “Leitura bíblica” acima dos filtros. Dentro do livro, manter o nome e os controles de navegação. Barra inferior fixa com Bíblia, Histórico e Backup.
-- RF02 — Grelha escura de seis colunas. Usar as siglas de livros.js. Separar Escrituras Hebraico-Aramaicas e Escrituras Gregas Cristãs. Filtros superiores Todos, Em progresso e Concluídos. Começar em Todos. Usar desenho próprio, sem reproduzir a interface de referência.
+- RF02 — Grelha escura de seis colunas. Usar as siglas de pt-PT.js. Separar Escrituras Hebraico-Aramaicas e Escrituras Gregas Cristãs. Filtros superiores Todos, Em progresso e Concluídos. Começar em Todos. Usar desenho próprio, sem reproduzir a interface de referência.
 - RF03 — Tocar num livro abre os capítulos numerados em seis colunas. Cinza significa não iniciado, laranja em progresso e verde concluído. Inclusive as caixas cinza são interativas. Identificar também os estados por texto acessível.
 - RF04 — Um toque avança de cinza para laranja e de laranja para verde, registando a data local nesse segundo toque. No verde, confirmar antes de reiniciar e remover a data. Cancelar mantém a conclusão. No modo de seleção, Alterar abre o menu mesmo para um único capítulo. Mostrar a data como texto, com hoje por padrão ou a data existente numa conclusão individual. Abrir o seletor apenas ao tocar na data.
 - RF05 — Toque prolongado inicia seleção múltipla. Toques adicionais alternam a seleção. Aplicar estado e, quando pertinente, data só à seleção. Cancelar descarta a operação.
@@ -24,9 +24,9 @@ Acompanhar a leitura dos 66 livros no iPhone. A aplicação regista o progresso 
 ## Dados e arquitetura
 HTML, CSS e JavaScript em módulos, sem dependências externas. GitHub Pages por HTTPS. Service Worker com cache versionado para uso offline após preparação. localStorage para dados, separado do cache da aplicação. Sem login, instalação obrigatória, sincronização automática, calendário, estatísticas ou percentagens.
 
-livros.js contém o catálogo em ordem canónica. leitura.js contém as regras independentes do navegador. criarProgresso() devolve um objeto com versao, inicio, ultimaExportacao e livros. As chaves são os números canónicos 1–66. Cada valor é um vetor de capítulos com estado e conclusao (AAAA-MM-DD ou null). O primeiro elemento representa o capítulo 1. Os identificadores permanecem estáveis ao mudar a apresentação.
+books.js contém o catálogo em ordem canónica. reading.js contém as regras independentes do navegador. createProgress() cria o estado em memória. O formato persistido mantém os campos versao, inicio, ultimaExportacao e livros. As chaves são os números canónicos 1–66. Cada valor é um vetor de capítulos com estado e conclusao (AAAA-MM-DD ou null). O primeiro elemento representa o capítulo 1. Os identificadores permanecem estáveis ao mudar a apresentação.
 
-storage.js valida os dados e agrupa o histórico. Próxima etapa offline com sw.js. Não colocar dados pessoais ou cópias de segurança no repositório público.
+storage.js valida e converte os dados. reading.js agrupa o histórico. offline.js acompanha a disponibilidade e sw.js mantém o cache. Não colocar dados pessoais ou cópias de segurança no repositório público.
 
 ## Versão do app
 A última seção de Backup mostra a versão do módulo carregado, mesmo sem rede. Usar o mesmo número em index.html para app.js e style.css e no título do commit de versão (vX.Y - Resumo). O fluxo da main confere a versão antes de publicar. Commits de manutenção sem prefixo de versão mantêm o número anterior. O formato dos backups tem versão independente.
@@ -37,6 +37,6 @@ Durante a sessão, a aba Bíblia retoma o livro e a rolagem anteriores ao sair p
 O padrão de cores, tipografia, componentes e interação está em [DESIGN.md](DESIGN.md).
 
 ## Uso offline
-Após a primeira abertura online em HTTPS, o navegador guarda apenas os seis arquivos da aplicação no escopo do projeto. Backup mostra “Disponível offline” junto à versão quando todos estão no cache. O app não precisa ser adicionado à tela inicial. Manter a versão de sw.js em sincronia com a de index.html em cada entrega.
+Após a primeira abertura online em HTTPS, o navegador guarda apenas os arquivos da aplicação no escopo do projeto. Backup mostra “Disponível offline” junto à versão quando todos estão no cache. O app não precisa ser adicionado à tela inicial. Manter a versão de sw.js em sincronia com a de index.html em cada entrega.
 
 O progresso continua no localStorage. Limpar dados do site ou perder o armazenamento pode remover tanto os arquivos quanto o progresso. Guardar cópias externas regularmente. A transferência para o iCloud depende do dispositivo e da conexão. Uma atualização completa aguarda o fechamento das abas anteriores antes de remover o cache antigo.

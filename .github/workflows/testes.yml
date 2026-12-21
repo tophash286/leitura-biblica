@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  testes:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -21,27 +21,27 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-      - name: Identificar a última versão na main
+      - name: Find latest release on main
         if: github.ref == 'refs/heads/main'
         run: |
-          versao=$(git log --first-parent --format=%s | sed -nE 's/^(v[0-9]+[.][0-9]+([.][0-9]+)?) - .*/\1/p' | sed -n '1p')
-          test -n "$versao"
-          echo "VERSAO_GIT=$versao" >> "$GITHUB_ENV"
+          version=$(git log --first-parent --format=%s | sed -nE 's/^(v[0-9]+[.][0-9]+([.][0-9]+)?) - .*/\1/p' | sed -n '1p')
+          test -n "$version"
+          echo "GIT_VERSION=$version" >> "$GITHUB_ENV"
       - run: node --test
-      - name: Conferir arquivos do site
+      - name: Check site files
         run: |
-          for f in index.html style.css app.js livros.js leitura.js storage.js sw.js; do
+          for f in index.html style.css app.js books.js reading.js storage.js i18n.js pt-PT.js offline.js sw.js; do
             test -s "$f"
           done
           node --check app.js
           node --check sw.js
-      - name: Testar no Chrome sem rede
+      - name: Test offline in Chrome
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright-core@1.56.1
-          node validar-offline.mjs
+          node check-offline.mjs
 
-  preparar:
-    needs: testes
+  prepare:
+    needs: tests
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -49,35 +49,35 @@ jobs:
       contents: read
       pages: read
     outputs:
-      origem: ${{ steps.pages.outputs.origem }}
+      source: ${{ steps.pages.outputs.source }}
     steps:
-      - name: Conferir origem do Pages
+      - name: Check Pages source
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          origem=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
-          echo "origem=$origem" >> "$GITHUB_OUTPUT"
-          if [ "$origem" != workflow ]; then
-            echo "O Pages ainda publica pela branch. Para usar este fluxo, selecione GitHub Actions em Settings > Pages." >> "$GITHUB_STEP_SUMMARY"
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          if [ "$source" != workflow ]; then
+            echo "To deploy with this workflow select GitHub Actions in Settings > Pages." >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.pages.outputs.origem == 'workflow'
+        if: steps.pages.outputs.source == 'workflow'
         with:
           persist-credentials: false
-      - name: Separar arquivos públicos
-        if: steps.pages.outputs.origem == 'workflow'
+      - name: Stage public files
+        if: steps.pages.outputs.source == 'workflow'
         run: |
           mkdir public
-          cp index.html style.css app.js livros.js leitura.js storage.js sw.js public/
+          cp index.html style.css app.js books.js reading.js storage.js i18n.js pt-PT.js offline.js sw.js public/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: steps.pages.outputs.origem == 'workflow'
+        if: steps.pages.outputs.source == 'workflow'
         with:
           path: public
 
-  publicar:
-    needs: preparar
-    if: needs.preparar.outputs.origem == 'workflow'
+  deploy:
+    needs: prepare
+    if: needs.prepare.outputs.source == 'workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:

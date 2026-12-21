@@ -2,27 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const ler=nome=>readFileSync(new URL(nome,import.meta.url),'utf8');
+const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 
-test('Cache e publicação incluem os recursos da versão atual',async()=>{
+test('Cache and deployment match the current version',async()=>{
   const base='https://exemplo.invalid/leitura-biblica/';
-  const versao=ler('index.html').match(/app[.]js[?]v=([.0-9]+)/)[1];
-  const eventos={},apagados=[];
-  let lista=[];
-  const cache={addAll:async reqs=>{lista=reqs.map(r=>r.url)}};
-  const prefixo='leitura-biblica:'+base+':';
-  const caches={open:async nome=>{assert.equal(nome,prefixo+versao);return cache},
-    keys:async()=>['outro-projeto',prefixo+'antigo',prefixo+versao],delete:k=>apagados.push(k)};
-  const self={registration:{scope:base},clients:{claim(){}},addEventListener:(k,fn)=>eventos[k]=fn};
-  runInNewContext(ler('sw.js'),{self,caches,URL,Request});
-  for(const etapa of ['install','activate']){
-    let tarefa;
-    eventos[etapa]({waitUntil:p=>tarefa=p});
-    await tarefa;
+  const version=read('index.html').match(/app[.]js[?]v=([.0-9]+)/)[1];
+  const events={},deleted=[];
+  let cachedUrls=[];
+  const cache={addAll:async reqs=>{cachedUrls=reqs.map(r=>r.url)}};
+  const prefix='leitura-biblica:'+base+':';
+  const caches={open:async name=>{assert.equal(name,prefix+version);return cache},
+    keys:async()=>['other-project',prefix+'old',prefix+version],delete:k=>deleted.push(k)};
+  const self={registration:{scope:base},clients:{claim(){}},addEventListener:(k,fn)=>events[k]=fn};
+  runInNewContext(read('sw.js'),{self,caches,URL,Request});
+  for(const stage of ['install','activate']){
+    let task;
+    events[stage]({waitUntil:p=>task=p});
+    await task;
   }
-  assert.deepEqual(apagados,[prefixo+'antigo']);
-  const esperados=['index.html','style.css?v='+versao,'app.js?v='+versao,'livros.js','leitura.js','storage.js'];
-  assert.deepEqual(Array.from(lista,u=>u.slice(base.length)),esperados);
-  const publicados=ler('.github/workflows/testes.yml').match(/cp (.+) public[/]/)[1].split(' ');
-  assert.deepEqual(publicados.sort(),[...esperados.map(x=>x.split('?')[0]),'sw.js'].sort());
+  assert.deepEqual(deleted,[prefix+'old']);
+  const expected=['index.html','style.css?v='+version,'app.js?v='+version,'books.js','reading.js','storage.js','i18n.js','pt-PT.js','offline.js'];
+  assert.deepEqual(Array.from(cachedUrls,u=>u.slice(base.length)),expected);
+  const published=read('.github/workflows/testes.yml').match(/cp (.+) public[/]/)[1].split(' ');
+  assert.deepEqual(published.sort(),[...expected.map(x=>x.split('?')[0]),'sw.js'].sort());
 });

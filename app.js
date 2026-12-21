@@ -1,336 +1,307 @@
-import {livros} from './livros.js';
-import {criarProgresso,estadoLivro,alterarGrupo,dataLocal} from './leitura.js';
+import {books, t, formatDate, localizePage} from './i18n.js';
+import {prepareOffline} from './offline.js';
+import {createProgress,getBookStatus,groupByDate,updateChapters,localDate} from './reading.js';
 
-import {chave,lerBackup,lembrar,historico} from './storage.js';
+import {parseBackup,serializeProgress,isBackupDue,readSaved,writeSaved} from './storage.js';
 
-let dados=criarProgresso(), anteriorSalvo=null, bloqueado=false;
+let progress=createProgress(), lastSaved=null, locked=false;
 try{
-  anteriorSalvo=window.localStorage.getItem(chave);
-  if(anteriorSalvo!==null) dados=lerBackup(anteriorSalvo);
-  else salvar(dados);
+  lastSaved=readSaved();
+  if(lastSaved!==null) progress=parseBackup(lastSaved);
+  else saveProgress(progress);
 }catch{
-  bloqueado=true;
-  alert('Não foi possível ler o progresso. A gravação está bloqueada para proteger os dados. Verifique o armazenamento ou importe uma cópia válida.');
+  locked=true;
+  alert(t('loadError'));
 }
-function salvar(novo,substituir=false){
+function saveProgress(next,replace=false){
   try{
-    if(bloqueado && !substituir) throw Error();
-    if(window.localStorage.getItem(chave)!==anteriorSalvo){
-      alert('Outra aba alterou o progresso. Recarregue a página antes de continuar.');
+    if(locked && !replace) throw Error();
+    if(readSaved()!==lastSaved){
+      alert(t('conflict'));
       return false;
     }
-    const texto=JSON.stringify(novo);
-    window.localStorage.setItem(chave,texto);
-    anteriorSalvo=texto;
-    dados=novo;
-    bloqueado=false;
+    const text=serializeProgress(next);
+    writeSaved(text);
+    lastSaved=text;
+    progress=next;
+    locked=false;
     return true;
   }catch{
-    alert('Não foi possível salvar. Verifique o armazenamento do navegador. Nenhuma alteração foi aplicada.');
+    alert(t('saveError'));
     return false;
   }
 }
-function modificar(id,...args){
-  const novo={...dados,livros:{...dados.livros}};
-  alterarGrupo(novo,id,...args);
-  return salvar(novo);
+function applyChanges(id,...args){
+  const next={...progress,books:{...progress.books}};
+  updateChapters(next,id,...args);
+  return saveProgress(next);
 }
-const formatar=dia=>dia.split('-').reverse().join('/');
-function cabecalho(titulo){
-  return `<header><h1>${titulo}</h1></header>`;
+
+function header(title){
+  return `<header><h1>${title}</h1></header>`;
 }
-function telaHistorico(){
-  const secoes=historico(dados).map(([dia,lista])=>
-    `<section><h2>${dia===dataLocal()?'Hoje · ':''}${formatar(dia)}</h2>
-      <div class="grelha registros">${lista.map(({livro:l,n})=>
-        `<button class="caixa" data-registro="${l.id}" data-numero="${n}" aria-label="Editar data de ${l.nome} ${n}">${l.sigla} ${n}</button>`).join('')}</div></section>`).join('');
-  return cabecalho('Histórico')+(secoes?
-    '<p class="dica">Toque num capítulo para alterar a data.</p>'+secoes:
-    '<h2>Leituras concluídas</h2><p>Os capítulos concluídos aparecerão aqui, agrupados por dia.</p>');
+function renderHistory(){
+  const sections=groupByDate(progress).map(([date,entries])=>
+    `<section><h2>${date===localDate()?t('today'):''}${formatDate(date)}</h2>
+      <div class="grid records">${entries.map(({bookId,number:n})=>
+        `<button class="tile" data-record="${bookId}" data-number="${n}" aria-label="${t('editEntry',{book:books[bookId-1].name,number:n})}">${books[bookId-1].abbreviation} ${n}</button>`).join('')}</div></section>`).join('');
+  return header(t('history'))+(sections?
+    `<p class="hint">${t('historyHint')}</p>`+sections:
+    `<h2>${t('completedReadings')}</h2><p>${t('emptyHistory')}</p>`);
 }
-const versaoApp=new URL(import.meta.url).searchParams.get('v');
-let estadoOffline='Preparando acesso offline…';
-function mostrarOffline(texto){
-  estadoOffline=texto;
-  const campo=painel.querySelector('#offline');
-  if(campo) campo.textContent=texto;
+const appVersion=new URL(import.meta.url).searchParams.get('v');
+let offlineStatus=t('preparing');
+function showOfflineStatus(text){
+  offlineStatus=text;
+  const field=panel.querySelector('#offline');
+  if(field) field.textContent=text;
 }
-async function prepararOffline(){
-  const falha='Acesso offline indisponível. Reabra com internet para tentar novamente.';
-  const servico=window.navigator?.serviceWorker;
-  if(!servico) return mostrarOffline(falha);
+function renderBackup(){
+  return `${header(t('backup'))}
+    <section><h2>${t('backupTitle')}</h2>
+    <div class="files">
+    <button id="exportBackup"><svg viewBox="0 0 24 24"><path d="M4 15v6h16v-6M12 16V3m-6 6 6-6 6 6"/></svg>${t('exportLabel')}</button>
+    <button id="importBackup"><svg viewBox="0 0 24 24"><path d="M4 15v6h16v-6M12 3v13m-6-6 6 6 6-6"/></svg>${t('importLabel')}</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <p class="hint">${t('backupHelp')}</p></section>
+    <section><h2>${t('lastRequest')}</h2>
+    <p class="latest">${progress.lastExport?formatDate(progress.lastExport):t('never')}</p>
+    <p class="hint">${t('reminderHint')}</p></section>
+    <section><h2>${t('deviceData')}</h2><button id="clearProgress">${t('deleteLabel')}</button></section>
+    <section><h2>${t('versionLabel')}</h2><p class="latest">${appVersion?'v'+appVersion:t('development')}</p><p id="offline" class="hint" role="status">${offlineStatus}</p></section>`;
+}
+async function exportBackup(){
+  if(locked) return alert(t('noData'));
+  const date=localDate(), source=progress;
+  const file=new File([serializeProgress({...progress,lastExport:date})],'leitura-biblica-'+date+'.json',{type:'application/json'});
+  const shareData={files:[file]};
   try{
-    const registro=await servico.register('./sw.js',{updateViaCache:'none'});
-    const atualizar=()=>mostrarOffline('Atualização pronta. Feche as abas do app e abra novamente.');
-    if(registro.waiting) return atualizar();
-    function acompanhar(){
-      const novo=registro.installing;
-      if(!novo) return;
-      novo.addEventListener('statechange',()=>{
-        if(novo.state==='redundant' && !registro.active) mostrarOffline(falha);
-        if(novo.state==='installed' && registro.active) atualizar();
-      });
-    }
-    registro.addEventListener('updatefound',acompanhar);
-    acompanhar();
-    const ativo=(await servico.ready).active;
-    const canal=new MessageChannel();
-    const limite=setTimeout(()=>mostrarOffline(falha),10000);
-    canal.port1.onmessage=({data})=>{
-      clearTimeout(limite);
-      canal.port1.close();
-      if(registro.waiting) return atualizar();
-      mostrarOffline(data===versaoApp?'Disponível offline':falha);
-    };
-    ativo.postMessage('verificar',[canal.port2]);
-  }catch{mostrarOffline(falha)}
-}
-function telaBackup(){
-  return `${cabecalho('Backup')}
-    <section><h2>Cópia de segurança</h2>
-    <div class="arquivos">
-    <button id="exportar"><svg viewBox="0 0 24 24"><path d="M4 15v6h16v-6M12 16V3m-6 6 6-6 6 6"/></svg>Exportar</button>
-    <button id="importar"><svg viewBox="0 0 24 24"><path d="M4 15v6h16v-6M12 3v13m-6-6 6 6 6-6"/></svg>Importar</button></div>
-    <input type="file" id="arquivo" accept=".json,application/json" hidden>
-    <p class="dica">No iPhone, escolha Salvar em Arquivos e selecione o iCloud Drive. A importação substitui todo o progresso.</p></section>
-    <section><h2>Última exportação solicitada</h2>
-    <p class="ultima">${dados.ultimaExportacao?formatar(dados.ultimaExportacao):'Nenhuma exportação'}</p>
-    <p class="dica">Lembrete ao abrir após 30 dias. Confira se a cópia ficou salva no iCloud Drive.</p></section>
-    <section><h2>Dados neste dispositivo</h2><button id="apagar">Apagar todo o progresso</button></section>
-    <section><h2>Versão do app</h2><p class="ultima">${versaoApp?'v'+versaoApp:'Desenvolvimento'}</p><p id="offline" class="dica" role="status">${estadoOffline}</p></section>`;
-}
-async function exportar(){
-  if(bloqueado) return alert('Não há dados válidos para exportar.');
-  const dia=dataLocal(), origem=dados;
-  const arquivo=new File([JSON.stringify({...dados,ultimaExportacao:dia})],'leitura-biblica-'+dia+'.json',{type:'application/json'});
-  const envio={files:[arquivo]};
-  try{
-    if(navigator.share && navigator.canShare?.(envio)) await navigator.share(envio);
-    else baixar(arquivo);
+    if(navigator.share && navigator.canShare?.(shareData)) await navigator.share(shareData);
+    else download(file);
   }catch(e){
     if(e.name==='AbortError') return;
-    baixar(arquivo);
+    download(file);
   }
-  if(origem===dados && salvar({...dados,ultimaExportacao:dia}) && atual==='#backup') painel.innerHTML=telaBackup();
+  if(source===progress && saveProgress({...progress,lastExport:date}) && currentPage==='#backup') panel.innerHTML=renderBackup();
 }
-function baixar(arquivo){
+function download(file){
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(arquivo);
-  link.download=arquivo.name;
+  link.href=URL.createObjectURL(file);
+  link.download=file.name;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 }
-async function importar(arquivo){
-  if(!arquivo) return;
-  let copia;
+async function importBackup(file){
+  if(!file) return;
+  let copy;
   try{
-    if(arquivo.size>2000000) throw Error();
-    copia=lerBackup(await arquivo.text());
-  }catch{return alert('Backup inválido ou incompatível. O progresso foi mantido.')}
-  if(atual==='#backup' && confirm('Substituir todo o progresso e o histórico pelos dados deste arquivo?') && salvar(copia,true)) navegar();
+    if(file.size>2000000) throw Error();
+    copy=parseBackup(await file.text());
+  }catch{return alert(t('invalidBackup'))}
+  if(currentPage==='#backup' && confirm(t('replaceBackup')) && saveProgress(copy,true)) navigate();
 }
-function editarData(id,n){
-  const dia=dados.livros[id][n-1].conclusao;
-  modal.innerHTML=`<h2 id="pergunta">${livros[id-1].nome} ${n}</h2>
-    <label>Data de conclusão<input aria-label="Data de conclusão" type="date" value="${dia}"></label>
-    <button id="salvarDia" autofocus>Salvar data</button><button>Cancelar</button>`;
+function editDate(id,n){
+  const date=progress.books[id][n-1].completedOn;
+  modal.innerHTML=`<h2 id="question">${books[id-1].name} ${n}</h2>
+    <label>${t('completionDate')}<input aria-label="${t('completionDate')}" type="date" value="${date}"></label>
+    <button id="saveDate" autofocus>${t('saveDateLabel')}</button><button>${t('cancel')}</button>`;
   modal.onclick=e=>{
     const b=e.target.closest('button');
     if(!b) return;
-    if(b.id!=='salvarDia') return modal.close();
+    if(b.id!=='saveDate') return modal.close();
     try{
-      if(modificar(id,[n],2,modal.querySelector('input').value)){
+      if(applyChanges(id,[n],2,modal.querySelector('input').value)){
         modal.close();
-        painel.innerHTML=telaHistorico();
-        painel.querySelector(`[data-registro="${id}"][data-numero="${n}"]`).scrollIntoView({block:'center'});
+        panel.innerHTML=renderHistory();
+        panel.querySelector(`[data-record="${id}"][data-number="${n}"]`).scrollIntoView({block:'center'});
       }
-    }catch{alert('Escolha uma data válida.')}
+    }catch{alert(t('invalidDate'))}
   };
   modal.showModal();
 }
 
-const painel=document.querySelector('#painel');
-const abas=document.querySelectorAll('nav a');
+const panel=document.querySelector('#panel');
+const tabs=document.querySelectorAll('nav a');
 const modal=document.querySelector('dialog');
 const menu=document.querySelector('nav');
-const grupos=['Escrituras Hebraico-Aramaicas','Escrituras Gregas Cristãs'];
-const estados=['Por iniciar','Em progresso','Concluído'];
-const filtros=['Todos','Em progresso','Concluídos'];
-const posicoes=new Map();
-let atual, livro, filtro=0, selecao=null;
+const groups=[t('hebrewTitle'),t('greekTitle')];
+const statuses=[t('notStarted'),t('inProgress'),t('completed')];
+const filters=[t('all'),t('inProgress'),t('finished')];
+const positions=new Map();
+let currentPage, book, filter=0, selection=null;
 
-function lista(){
-  const botoes=filtros.map((nome,i)=>`<button data-filtro="${i}" aria-pressed="${i===filtro}" class="${i===filtro?'ativo':''}">${nome}</button>`).join('');
-  const secoes=grupos.map((titulo,i)=>{
-    const itens=livros.filter(l=>l.grupo===(i?'grego':'hebraico')).map(l=>{
-      const estado=estadoLivro(dados,l.id);
-      if(filtro && estado!==filtro) return '';
-      return `<a class="caixa" href="#livro/${l.id}" data-estado="${estado}" aria-label="${l.nome}, ${estados[estado]}">${l.sigla}</a>`;
+function renderBooks(){
+  const buttons=filters.map((name,i)=>`<button data-filter="${i}" aria-pressed="${i===filter}" class="${i===filter?'active':''}">${name}</button>`).join('');
+  const sections=groups.map((title,i)=>{
+    const items=books.filter(l=>l.group===(i?'greek':'hebrew')).map(l=>{
+      const status=getBookStatus(progress,l.id);
+      if(filter && status!==filter) return '';
+      return `<a class="tile" href="#livro/${l.id}" data-status="${status}" aria-label="${l.name}, ${statuses[status]}">${l.abbreviation}</a>`;
     }).join('');
-    return itens ? `<section><h2>${titulo}</h2><div class="grelha">${itens}</div></section>` : '';
+    return items ? `<section><h2>${title}</h2><div class="grid">${items}</div></section>` : '';
   }).join('');
-  return `<div class="topo-livros">${cabecalho('Leitura bíblica')}<div class="filtros">${botoes}</div></div>${secoes || '<p>Sem livros neste filtro.</p>'}`;
+  return `<div class="books-header">${header(t('appName'))}<div class="filters">${buttons}</div></div>${sections || `<p>${t('emptyFilter')}</p>`}`;
 }
 
-function capitulos(){
-  const caixas=dados.livros[livro.id].map(({estado},i)=>
-    `<button class="caixa" data-cap="${i+1}" data-estado="${estado}" aria-label="Capítulo ${i+1}, ${estados[estado]}">${i+1}</button>`);
-  return `<header><a class="voltar" href="#biblia">Livros</a><h1>${livro.nome}</h1>
-    <button id="inteiro" aria-label="Alterar livro inteiro">⋯</button></header>
-    <div class="acoes"><h2>Capítulos</h2><button id="selecionar">Selecionar</button></div>
-    <div class="grelha">${caixas.join('')}</div>
-    <div class="selecao" hidden><button id="cancelar">Cancelar</button><button id="editar"></button></div>`;
+function chapters(){
+  const tiles=progress.books[book.id].map(({status},i)=>
+    `<button class="tile" data-chapter="${i+1}" data-status="${status}" aria-label="${t('chapterLabel',{number:i+1,status:statuses[status]})}">${i+1}</button>`);
+  return `<header><a class="back" href="#biblia">${t('booksLabel')}</a><h1>${book.name}</h1>
+    <button id="whole" aria-label="${t('wholeBookLabel')}">⋯</button></header>
+    <div class="actions"><h2>${t('chaptersTitle')}</h2><button id="select">${t('select')}</button></div>
+    <div class="grid">${tiles.join('')}</div>
+    <div class="selection" hidden><button id="cancel">${t('cancel')}</button><button id="edit"></button></div>`;
 }
 
-function atualizarSelecao(){
-  menu.hidden=!!selecao;
-  painel.querySelector('.selecao').hidden=!selecao;
-  painel.querySelector('#inteiro').disabled=!!selecao;
-  painel.querySelector('#selecionar').textContent=selecao?'Cancelar':'Selecionar';
-  const editar=painel.querySelector('#editar');
-  editar.textContent='Alterar ('+(selecao?.size||0)+')';
-  editar.disabled=!selecao?.size;
-  for(const item of painel.querySelectorAll('[data-cap]')){
-    if(selecao) item.setAttribute('aria-pressed',selecao.has(+item.dataset.cap));
+function refreshSelection(){
+  menu.hidden=!!selection;
+  panel.querySelector('.selection').hidden=!selection;
+  panel.querySelector('#whole').disabled=!!selection;
+  panel.querySelector('#select').textContent=selection?t('cancel'):t('select');
+  const edit=panel.querySelector('#edit');
+  edit.textContent=t('editCount',{count:selection?.size||0});
+  edit.disabled=!selection?.size;
+  for(const item of panel.querySelectorAll('[data-chapter]')){
+    if(selection) item.setAttribute('aria-pressed',selection.has(+item.dataset.chapter));
     else item.removeAttribute('aria-pressed');
   }
 }
 
-function toqueRapido(botao,n){
-  const estado=dados.livros[livro.id][n-1].estado;
-  if(estado===2 && !confirm('Reiniciar a leitura de '+livro.nome+' '+n+'? A data de conclusão será apagada.')) return;
-  const novo=(estado+1)%3;
-  if(!modificar(livro.id,[n],novo,dataLocal())) return;
-  botao.dataset.estado=String(novo);
-  botao.setAttribute('aria-label','Capítulo '+n+', '+estados[novo]);
+function handleTap(button,n){
+  const status=progress.books[book.id][n-1].status;
+  if(status===2 && !confirm(t('restartChapter',{book:book.name,number:n}))) return;
+  const next=(status+1)%3;
+  if(!applyChanges(book.id,[n],next,localDate())) return;
+  button.dataset.status=String(next);
+  button.setAttribute('aria-label',t('chapterLabel',{number:n,status:statuses[next]}));
 }
 
-function perguntar(numeros,todos=false){
-  const caps=dados.livros[livro.id];
-  const unico=numeros.length===1 && !todos;
-  const anterior=unico && caps[numeros[0]-1].conclusao;
-  const titulo=todos?'Livro inteiro':unico?'Capítulo '+numeros[0]:numeros.length+' capítulos';
-  modal.innerHTML=`<h2 id="pergunta">${livro.nome} · ${titulo}</h2>
-    <label>Data de conclusão<span class="dia"><span id="diaTexto"></span>
-      <input aria-label="Alterar data de conclusão" type="date" value="${anterior||dataLocal()}"></span></label>
-    ${todos && caps.some(c=>c.conclusao)?'<label>Preservar datas anteriores<input type="checkbox" checked></label>':''}
-    <button data-estado="2">Concluído</button><button data-estado="1">Em progresso</button>
-    <button data-estado="0">Reiniciar</button><button>Cancelar</button>`;
-  const campo=modal.querySelector('[type=date]');
-  function mostrarDia(){
-    const dia=campo.value;
-    modal.querySelector('#diaTexto').textContent=dia
-      ? (dia===dataLocal()?'Hoje · ':'')+dia.split('-').reverse().join('/')
-      : 'Escolher data';
+function openEditor(numbers,wholeBook=false){
+  const caps=progress.books[book.id];
+  const single=numbers.length===1 && !wholeBook;
+  const previous=single && caps[numbers[0]-1].completedOn;
+  const title=wholeBook?t('entireBook'):single?t('chapter',{number:numbers[0]}):t('chapterCount',{count:numbers.length});
+  modal.innerHTML=`<h2 id="question">${book.name} · ${title}</h2>
+    <label>${t('completionDate')}<span class="date"><span id="dateText"></span>
+      <input aria-label="${t('editCompletionDate')}" type="date" value="${previous||localDate()}"></span></label>
+    ${wholeBook && caps.some(c=>c.completedOn)?`<label>${t('keepDates')}<input type="checkbox" checked></label>`:''}
+    <button data-status="2">${t('completed')}</button><button data-status="1">${t('inProgress')}</button>
+    <button data-status="0">${t('reset')}</button><button>${t('cancel')}</button>`;
+  const field=modal.querySelector('[type=date]');
+  function showDate(){
+    const date=field.value;
+    modal.querySelector('#dateText').textContent=date
+      ? (date===localDate()?t('today'):'')+formatDate(date)
+      : t('chooseDate');
   }
-  campo.onchange=mostrarDia;
-  mostrarDia();
+  field.onchange=showDate;
+  showDate();
   modal.onclick=e=>{
-    const botao=e.target.closest('button');
-    if(!botao) return;
-    if(!botao.hasAttribute('data-estado')) return modal.close();
-    const estado=+botao.dataset.estado;
-    const dia=modal.querySelector('[type=date]').value;
-    if(estado===2 && !dia) return alert('Escolha a data de conclusão.');
-    const preservar=modal.querySelector('[type=checkbox]')?.checked;
-    if(todos && !confirm('Aplicar «'+botao.textContent+'» a todo o livro de '+livro.nome+'?'+
-      (estado===2?'':' As datas de conclusão serão apagadas.'))) return;
-    try{if(!modificar(livro.id,numeros,estado,dia,preservar)) return}
-    catch{alert('Verifique a data.');return}
+    const button=e.target.closest('button');
+    if(!button) return;
+    if(!button.hasAttribute('data-status')) return modal.close();
+    const status=+button.dataset.status;
+    const date=modal.querySelector('[type=date]').value;
+    if(status===2 && !date) return alert(t('missingDate'));
+    const preserve=modal.querySelector('[type=checkbox]')?.checked;
+    if(wholeBook && !confirm(t(status===2?'applyBook':'applyBookAndClear',{action:button.textContent,book:book.name}))) return;
+    try{if(!applyChanges(book.id,numbers,status,date,preserve)) return}
+    catch{alert(t('checkDate'));return}
     modal.close();
-    selecao=null;
+    selection=null;
     menu.hidden=false;
-    painel.innerHTML=capitulos();
+    panel.innerHTML=chapters();
   };
   modal.querySelector('button').autofocus=true;
   modal.showModal();
 }
 
-let temporizador, origem, ignorar;
-function parar(){clearTimeout(temporizador);origem=null}
-painel.onpointerdown=e=>{
-  parar();
-  ignorar=null;
-  const item=e.target.closest('[data-cap]');
-  if(!item || selecao || e.button!==0) return;
-  origem=e;
-  temporizador=setTimeout(()=>{
-    ignorar=item;
-    selecao=new Set([+item.dataset.cap]);
-    atualizarSelecao();
+let timer, source, ignore;
+function stopTimer(){clearTimeout(timer);source=null}
+panel.onpointerdown=e=>{
+  stopTimer();
+  ignore=null;
+  const item=e.target.closest('[data-chapter]');
+  if(!item || selection || e.button!==0) return;
+  source=e;
+  timer=setTimeout(()=>{
+    ignore=item;
+    selection=new Set([+item.dataset.chapter]);
+    refreshSelection();
   },500);
 };
-painel.onpointermove=e=>{
-  if(origem && Math.hypot(e.clientX-origem.clientX,e.clientY-origem.clientY)>10) parar();
+panel.onpointermove=e=>{
+  if(source && Math.hypot(e.clientX-source.clientX,e.clientY-source.clientY)>10) stopTimer();
 };
-painel.onpointerup=painel.onpointercancel=painel.onpointerleave=parar;
-painel.oncontextmenu=e=>{if(e.target.closest('[data-cap]')) e.preventDefault()};
-painel.onclick=e=>{
+panel.onpointerup=panel.onpointercancel=panel.onpointerleave=stopTimer;
+panel.oncontextmenu=e=>{if(e.target.closest('[data-chapter]')) e.preventDefault()};
+panel.onclick=e=>{
   const b=e.target.closest('button');
   if(!b) return;
-  if(b===ignorar){ignorar=null;return}
-  if(b.dataset.filtro!==undefined){
-    filtro=+b.dataset.filtro;
-    painel.innerHTML=lista();
+  if(b===ignore){ignore=null;return}
+  if(b.dataset.filter!==undefined){
+    filter=+b.dataset.filter;
+    panel.innerHTML=renderBooks();
     scrollTo(0,0);
     return;
   }
-  if(b.dataset.registro) return editarData(+b.dataset.registro,+b.dataset.numero);
-  if(b.id==='exportar') return exportar();
-  if(b.id==='importar'){
-    const campo=painel.querySelector('#arquivo');
-    campo.value='';
-    campo.onchange=()=>importar(campo.files[0]);
-    return campo.click();
+  if(b.dataset.record) return editDate(+b.dataset.record,+b.dataset.number);
+  if(b.id==='exportBackup') return exportBackup();
+  if(b.id==='importBackup'){
+    const field=panel.querySelector('#file');
+    field.value='';
+    field.onchange=()=>importBackup(field.files[0]);
+    return field.click();
   }
-  if(b.id==='apagar'){
-    if(confirm('Apagar todo o progresso e o histórico deste dispositivo? Esta ação não pode ser desfeita.') && salvar(criarProgresso(),true)) navegar();
+  if(b.id==='clearProgress'){
+    if(confirm(t('resetAll')) && saveProgress(createProgress(),true)) navigate();
     return;
   }
-  if(!livro) return;
-  if(b.id==='inteiro') return perguntar(Array.from({length:livro.capitulos},(_,i)=>i+1),true);
-  if(b.id==='editar') return perguntar([...selecao]);
-  if(b.id==='selecionar'||b.id==='cancelar') selecao=selecao?null:new Set();
-  else if(b.dataset.cap){
-    const n=+b.dataset.cap;
-    if(!selecao) return toqueRapido(b,n);
-    if(selecao.has(n)) selecao.delete(n);
-    else selecao.add(n);
+  if(!book) return;
+  if(b.id==='whole') return openEditor(Array.from({length:book.chapters},(_,i)=>i+1),true);
+  if(b.id==='edit') return openEditor([...selection]);
+  if(b.id==='select'||b.id==='cancel') selection=selection?null:new Set();
+  else if(b.dataset.chapter){
+    const n=+b.dataset.chapter;
+    if(!selection) return handleTap(b,n);
+    if(selection.has(n)) selection.delete(n);
+    else selection.add(n);
   }
-  atualizarSelecao();
+  refreshSelection();
 };
 
-function navegar(){
-  parar();
+function navigate(){
+  stopTimer();
   if(modal.open) modal.close();
-  selecao=null;
+  selection=null;
   menu.hidden=false;
-  if(atual) posicoes.set(atual,scrollY);
-  livro=livros.find(l=>location.hash==='#livro/'+l.id);
-  const aba=[...abas].find(a=>a.hash===location.hash)||abas[0];
-  // O link da aba acompanha a última tela da Bíblia. Só «Livros» volta à lista.
-  if(aba===abas[0]) abas[0].hash=livro?location.hash:'#biblia';
-  atual=aba.hash;
-  for(const item of abas){
-    if(item===aba) item.setAttribute('aria-current','page');
+  if(currentPage) positions.set(currentPage,scrollY);
+  book=books.find(l=>location.hash==='#livro/'+l.id);
+  const tab=[...tabs].find(a=>a.hash===location.hash)||tabs[0];
+  // Preserve the last Bible view when switching tabs.
+  if(tab===tabs[0]) tabs[0].hash=book?location.hash:'#biblia';
+  currentPage=tab.hash;
+  for(const item of tabs){
+    if(item===tab) item.setAttribute('aria-current','page');
     else item.removeAttribute('aria-current');
   }
-  if(livro) painel.innerHTML=capitulos();
-  else if(atual==='#historico') painel.innerHTML=telaHistorico();
-  else if(atual==='#backup') painel.innerHTML=telaBackup();
-  else painel.innerHTML=lista();
-  const titulo=painel.querySelector('h1');
-  document.title=titulo.textContent;
-  titulo.tabIndex=-1;
-  titulo.focus({preventScroll:true});
-  scrollTo(0,posicoes.get(atual)||0);
+  if(book) panel.innerHTML=chapters();
+  else if(currentPage==='#historico') panel.innerHTML=renderHistory();
+  else if(currentPage==='#backup') panel.innerHTML=renderBackup();
+  else panel.innerHTML=renderBooks();
+  const title=panel.querySelector('h1');
+  document.title=title.textContent;
+  title.tabIndex=-1;
+  title.focus({preventScroll:true});
+  scrollTo(0,positions.get(currentPage)||0);
 }
+localizePage(document);
 history.scrollRestoration='manual';
-window.addEventListener('hashchange',navegar);
-navegar();
+window.addEventListener('hashchange',navigate);
+navigate();
 
-if(!bloqueado && lembrar(dados) && confirm('Já passaram 30 dias ou mais. Abrir Backup para salvar uma cópia do progresso?')) location.hash='#backup';
+if(!locked && isBackupDue(progress) && confirm(t('reminder'))) location.hash='#backup';
 
-prepararOffline();
+prepareOffline(appVersion, showOfflineStatus);
