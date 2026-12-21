@@ -40,7 +40,7 @@ function telaHistorico(){
   const secoes=historico(dados).map(([dia,lista])=>
     `<section><h2>${dia===dataLocal()?'Hoje · ':''}${formatar(dia)}</h2>
       <div class="grelha registros">${lista.map(({livro:l,n})=>
-        `<button class="caixa" data-estado="2" data-registro="${l.id}" data-numero="${n}" aria-label="Editar data de ${l.nome} ${n}">${l.sigla} ${n}</button>`).join('')}</div></section>`).join('');
+        `<button class="caixa" data-registro="${l.id}" data-numero="${n}" aria-label="Editar data de ${l.nome} ${n}">${l.sigla} ${n}</button>`).join('')}</div></section>`).join('');
   return '<header><h1>Histórico</h1></header>'+(secoes?
     '<p class="dica">Toque num capítulo para alterar a data.</p>'+secoes:
     '<h2>Leituras concluídas</h2><p>Os capítulos concluídos aparecerão aqui, agrupados por dia.</p>');
@@ -271,7 +271,9 @@ function navegar(){
   if(atual) posicoes.set(atual,scrollY);
   livro=livros.find(l=>location.hash==='#livro/'+l.id);
   const aba=[...abas].find(a=>a.hash===location.hash)||abas[0];
-  atual=livro?location.hash:aba.hash;
+  // O link da aba acompanha a última tela da Bíblia. Só «Livros» volta à lista.
+  if(aba===abas[0]) abas[0].hash=livro?location.hash:'#biblia';
+  atual=aba.hash;
   for(const item of abas){
     if(item===aba) item.setAttribute('aria-current','page');
     else item.removeAttribute('aria-current');

@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --destaque: #cbb1ef;
+  --destaque: #78bfff;
   --margem: clamp(7px, 2.3vw, 14px);
   --topo: env(safe-area-inset-top, 0px);
   --base: env(safe-area-inset-bottom, 0px);
@@ -8,8 +8,8 @@
 * { box-sizing: border-box }
 body {
   margin: 0;
-  background: #070709;
-  color: #faf9fc;
+  background: #07090c;
+  color: #f7f9fc;
   font: 16px -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
@@ -22,8 +22,8 @@ main { max-width: 600px; margin: auto; padding: 0 var(--margem) calc(88px + var(
   position: sticky; top: 0; z-index: 1;
   margin-inline: calc(-1 * var(--margem));
   padding-top: var(--topo);
-  background: #151417;
-  border-bottom: 1px solid #444148;
+  background: #14181d;
+  border-bottom: 1px solid #3e4650;
   display: grid; grid-template-columns: 25fr 40fr 35fr;
   align-items: center;
 }
@@ -49,22 +49,22 @@ section + section h2 { margin-top: 30px }
 .grelha { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap: 2px }
 .caixa {
   aspect-ratio: 1; display:flex; align-items:center; justify-content:center;
-  background:#39383f; color: #faf9fd;
+  background:#343a42; color: #f7f9fc;
   font-size:clamp(14px,3.95vw,20px);
   font-variant-numeric:tabular-nums;
 }
 section .caixa { justify-content:flex-start; padding-left:16% }
-a.caixa:active { background:#61586e }
+a.caixa:active { background:#344f68 }
 nav {
   position: fixed; bottom:0; left:0; right:0; z-index:2;
   display:flex; justify-content:center;
-  background:#252427; border-top: 1px solid #424046;
+  background:#22272e; border-top: 1px solid #3d4650;
   padding-bottom:var(--base);
 }
-nav a { width:min(33.333%,200px); display:grid; justify-items:center; gap:5px; padding:9px 0 8px; color:#e6e4eb; font-size:12px }
-nav a[aria-current] { color:var(--destaque); background:#302c36 }
+nav a { width:min(33.333%,200px); display:grid; justify-items:center; gap:5px; padding:9px 0 8px; color:#e4ebf3; font-size:12px }
+nav a[aria-current] { color:var(--destaque); background:#1c354c }
 svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round }
-p { color:#bdb9c4; line-height:1.55; margin:0 }
+p { color:#b9c4d0; line-height:1.55; margin:0 }
 
 button { font:inherit; color:inherit; border:0; padding:0; background:none; cursor:pointer; touch-action:manipulation }
 header {grid-template-columns:24% 52% 24%}
@@ -77,14 +77,14 @@ button:active {opacity:.78}
 .acoes {display:flex;align-items:center;justify-content:space-between}
 .acoes button, .selecao button {color:var(--destaque);min-height:44px;font-size:15px}
 .acoes button {margin-top:14px}
-.selecao {position:fixed; bottom:0; left:0; right:0; z-index:4; background:#252427;display:flex;align-items:center;justify-content:space-around;padding:9px 0 calc(9px + var(--base))}
+.selecao {position:fixed; bottom:0; left:0; right:0; z-index:4; background:#22272e;display:flex;align-items:center;justify-content:space-around;padding:9px 0 calc(9px + var(--base))}
 .selecao[hidden],nav[hidden]{display:none}
-dialog {width:min(92%,390px); color:inherit; background:#242329; border:1px solid #47454e; padding:19px; border-radius:17px}
+dialog {width:min(92%,390px); color:inherit; background:#20272f; border:1px solid #424d59; padding:19px; border-radius:17px}
 dialog::backdrop {background:#000a}
 dialog h2 {margin:0 0 15px;text-transform:none;font-size:20px}
 dialog label {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0;font-size:15px}
 dialog input {font:inherit; min-width:0; accent-color:var(--destaque)}
-dialog button {display:block; width:100%; min-height:46px; margin-top:8px;border-radius:8px;background:#403e47}
+dialog button {display:block; width:100%; min-height:46px; margin-top:8px;border-radius:8px;background:#37424e}
 dialog button:last-child {color:var(--destaque); background:none}
 .filtros + p {margin-top:24px}
 .dia {position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--destaque);font-weight:600;white-space:nowrap}
@@ -96,8 +96,15 @@ header h1:only-child {min-height:46px;line-height:26px;color:var(--destaque)}
 .registros .caixa {aspect-ratio:auto;min-height:56px;padding:0 6px;justify-content:center;grid-column:span 2}
 .dica {margin-top:14px;font-size:15px}
 .arquivos {display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.arquivos button {display:grid;gap:12px;justify-items:start;padding:17px;background:#39383f}
+.arquivos button {display:grid;gap:12px;justify-items:start;padding:17px;background:#343a42}
 .arquivos svg {color:var(--destaque)}
-.ultima,#apagar {display:block;width:100%;padding:16px;text-align:left;background:#252427;color:#faf9fc}
+.ultima,#apagar {display:block;width:100%;padding:16px;text-align:left;background:#22272e;color:#f7f9fc}
 #apagar {color:#ffacaa;background:#392427}
-#salvarDia {background:#237650}
+#salvarDia {background:#165d98}
+.registros .caixa {background:#262e37;gap:clamp(5px,2vw,10px)}
+.registros .caixa::before {
+  content:"";width:6px;height:11px;flex:none;
+  border:solid var(--destaque);border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.registros .caixa:active {background:#344f68}

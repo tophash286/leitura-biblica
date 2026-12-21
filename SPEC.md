@@ -30,3 +30,6 @@ storage.js valida os dados e agrupa o histórico. Próxima etapa offline com sw.
 
 ## Versão do app
 A última seção de Backup mostra a versão do módulo carregado, mesmo sem rede. Usar o mesmo número em index.html para app.js e style.css e no título do commit de versão (vX.Y - Resumo). O fluxo da main confere a versão antes de publicar. Commits de manutenção sem prefixo de versão mantêm o número anterior. O formato dos backups tem versão independente.
+
+## Navegação e cores
+Durante a sessão, a aba Bíblia retoma o livro e a rolagem anteriores ao sair para Histórico ou Backup. O link Livros retorna à lista com a posição e o filtro preservados. Azul indica navegação, seleção e ações. Verde e laranja indicam estados na Bíblia. No Histórico, cada conclusão usa uma caixa neutra com marca azul.
