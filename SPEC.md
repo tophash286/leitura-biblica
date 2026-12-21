@@ -27,3 +27,6 @@ HTML, CSS e JavaScript em módulos, sem dependências externas. GitHub Pages por
 livros.js contém o catálogo em ordem canónica. leitura.js contém as regras independentes do navegador. criarProgresso() devolve um objeto com versao, inicio, ultimaExportacao e livros. As chaves são os números canónicos 1–66. Cada valor é um vetor de capítulos com estado e conclusao (AAAA-MM-DD ou null). O primeiro elemento representa o capítulo 1. Os identificadores permanecem estáveis ao mudar a apresentação.
 
 storage.js valida os dados e agrupa o histórico. Próxima etapa offline com sw.js. Não colocar dados pessoais ou cópias de segurança no repositório público.
+
+## Versão do app
+A última seção de Backup mostra a versão do módulo carregado, mesmo sem rede. Usar o mesmo número em index.html para app.js e style.css e no título do commit de versão (vX.Y - Resumo). O fluxo da main confere a versão antes de publicar. Commits de manutenção sem prefixo de versão mantêm o número anterior. O formato dos backups tem versão independente.

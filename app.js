@@ -45,6 +45,7 @@ function telaHistorico(){
     '<p class="dica">Toque num capítulo para alterar a data.</p>'+secoes:
     '<h2>Leituras concluídas</h2><p>Os capítulos concluídos aparecerão aqui, agrupados por dia.</p>');
 }
+const versaoApp=new URL(import.meta.url).searchParams.get('v');
 function telaBackup(){
   return `<header><h1>Backup</h1></header>
     <section><h2>Cópia de segurança</h2>
@@ -56,7 +57,8 @@ function telaBackup(){
     <section><h2>Última exportação solicitada</h2>
     <p class="ultima">${dados.ultimaExportacao?formatar(dados.ultimaExportacao):'Nenhuma exportação'}</p>
     <p class="dica">Lembrete ao abrir após 30 dias. Confira se a cópia ficou salva no iCloud Drive.</p></section>
-    <section><h2>Dados neste dispositivo</h2><button id="apagar">Apagar todo o progresso</button></section>`;
+    <section><h2>Dados neste dispositivo</h2><button id="apagar">Apagar todo o progresso</button></section>
+    <section><h2>Versão do app</h2><p class="ultima">${versaoApp?'v'+versaoApp:'Desenvolvimento'}</p></section>`;
 }
 async function exportar(){
   if(bloqueado) return alert('Não há dados válidos para exportar.');

@@ -17,9 +17,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+      - name: Identificar a última versão na main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          versao=$(git log --first-parent --format=%s | sed -nE 's/^(v[0-9]+[.][0-9]+([.][0-9]+)?) - .*/\1/p' | sed -n '1p')
+          test -n "$versao"
+          echo "VERSAO_GIT=$versao" >> "$GITHUB_ENV"
       - run: node --test
       - name: Conferir arquivos do site
         run: |
