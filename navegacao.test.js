@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {livros} from './livros.js';
@@ -13,7 +14,11 @@ test('Navegação simulada pelas três abas e pelos 66 livros',async()=>{
     history:{},location:{hash:''},scrollY:0,scrollTo(){},
     window:{localStorage:{getItem(){return this.valor??null},setItem(k,v){this.valor=v}},addEventListener:(evento,fn)=>{if(evento==='hashchange') mudar=fn}}
   });
-  await import('./app.js');
+  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  const [,src,numero]=html.match(/src="(app[.]js[?]v=([0-9]+[.][0-9]+(?:[.][0-9]+)?))"/);
+  assert.ok(html.includes('style.css?v='+numero+'"'));
+  if(process.env.VERSAO_GIT) assert.equal('v'+numero,process.env.VERSAO_GIT);
+  await import('./'+src);
   const abrir=hash=>{location.hash=hash; mudar();return painel.innerHTML};
   assert.equal(painel.innerHTML.match(/href="#livro/g).length,66);
   for(const livro of livros){
@@ -24,7 +29,10 @@ test('Navegação simulada pelas três abas e pelos 66 livros',async()=>{
     assert.ok(abrir('#biblia').includes('Escrituras Gregas'));
   }
   assert.match(abrir('#historico'),/Histórico/);
-  assert.match(abrir('#backup'),/Backup/);
+  const backup=abrir('#backup');
+  assert.match(backup,/Backup/);
+  assert.ok(backup.includes('Versão do app</h2><p class="ultima">v'+numero+'</p></section>'));
+  assert.ok(backup.indexOf('Versão do app')>backup.indexOf('Apagar todo o progresso'));
   assert.match(abrir('#livro/99'),/Leitura bíblica/);
   const filtrar=filtro=>painel.onclick({target:{closest:()=>({dataset:{filtro}})}});
   for(const i of [1,2]){filtrar(i);assert.match(painel.innerHTML,/Sem livros/)}
