@@ -37,9 +37,9 @@ Ler SPEC.md e ACCEPTANCE.md antes de iniciar. Concluir uma etapa por vez e regis
 
 ## Etapa 5 — Offline
 
-- [ ] T21 — Service Worker
-- [ ] T22 — Versões de cache
-- [ ] T23 — Teste sem rede
+- [x] T21 — Service Worker
+- [x] T22 — Versões de cache
+- [x] T23 — Teste sem rede
 
 ## Etapa 6 — Validação e publicação
 
@@ -61,3 +61,5 @@ Etapa 3: 8 testes em Node aprovados. Conferir toque prolongado e seletores no Sa
 Etapa 4 implementada. 13 testes em Node aprovados, incluindo simulações de recarga e backup. Validar o compartilhamento e a restauração no Safari. Próxima etapa T21–23.
 
 Revisões 4.1–4.3 — Controle de versão, navegação entre abas, tema azul e cabeçalho comum. Validação visual pelo usuário a cada versão no iPhone. Testar CA20 na 4.3. Próxima etapa funcional T21–23, uso offline.
+
+Etapa 5 — Cache versionado e teste CA09 em Chrome no GitHub Actions. Validação CA21 e CA22 no Safari do iPhone pendente. Manter a cópia de segurança externa.

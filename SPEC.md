@@ -33,3 +33,10 @@ A última seção de Backup mostra a versão do módulo carregado, mesmo sem red
 
 ## Navegação e cores
 Durante a sessão, a aba Bíblia retoma o livro e a rolagem anteriores ao sair para Histórico ou Backup. O link Livros retorna à lista com a posição e o filtro preservados. Azul indica navegação, seleção e ações. Verde e laranja indicam estados na Bíblia. No Histórico, cada conclusão usa uma caixa neutra com marca azul.
+
+O padrão de cores, tipografia, componentes e interação está em [DESIGN.md](DESIGN.md).
+
+## Uso offline
+Após a primeira abertura online em HTTPS, o navegador guarda apenas os seis arquivos da aplicação no escopo do projeto. Backup mostra “Disponível offline” junto à versão quando todos estão no cache. O app não precisa ser adicionado à tela inicial. Manter a versão de sw.js em sincronia com a de index.html em cada entrega.
+
+O progresso continua no localStorage. Limpar dados do site ou perder o armazenamento pode remover tanto os arquivos quanto o progresso. Guardar cópias externas regularmente. A transferência para o iCloud depende do dispositivo e da conexão. Uma atualização completa aguarda o fechamento das abas anteriores antes de remover o cache antigo.

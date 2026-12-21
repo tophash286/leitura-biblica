@@ -1,6 +1,29 @@
 :root {
   color-scheme: dark;
   --destaque: #78bfff;
+  --fundo: #07090c;
+  --texto: #f7f9fc;
+  --cabecalho: #14181d;
+  --borda-topo: #3e4650;
+  --caixa: #343a42;
+  --pressionado: #344f68;
+  --barra: #22272e;
+  --borda-barra: #3d4650;
+  --rotulo: #e4ebf3;
+  --aba-ativa: #1c354c;
+  --secundario: #b9c4d0;
+  --progresso: #ae5014;
+  --concluido: #237650;
+  --dialogo: #20272f;
+  --borda-dialogo: #424d59;
+  --sombra: #000a;
+  --botao: #37424e;
+  --perigo: #ffacaa;
+  --fundo-perigo: #392427;
+  --confirmar: #165d98;
+  --registro: #262e37;
+  --altura-barra: 46px;
+  --espaco-grade: 2px;
   --margem: clamp(7px, 2.3vw, 14px);
   --topo: env(safe-area-inset-top, 0px);
   --base: env(safe-area-inset-bottom, 0px);
@@ -8,8 +31,8 @@
 * { box-sizing: border-box }
 body {
   margin: 0;
-  background: #07090c;
-  color: #f7f9fc;
+  background: var(--fundo);
+  color: var(--texto);
   font: 16px -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
@@ -21,15 +44,15 @@ main { max-width: 600px; margin: auto; padding: 0 var(--margem) calc(88px + var(
 .filtros, header {
   margin-inline: calc(-1 * var(--margem));
 
-  background: #14181d;
-  border-bottom: 1px solid #3e4650;
+  background: var(--cabecalho);
+  border-bottom: 1px solid var(--borda-topo);
   display: grid; grid-template-columns: 25fr 40fr 35fr;
   align-items: center;
 }
 header {padding-top:var(--topo)}
 .filtros button {
   position: relative; display: grid; place-items: center;
-  min-height: 46px; text-transform: uppercase;
+  min-height:var(--altura-barra); text-transform: uppercase;
   font-size: clamp(11px,3.55vw,16px);
   letter-spacing: .015em;
 }
@@ -37,7 +60,7 @@ header {padding-top:var(--topo)}
 .ativo::after { content: ""; position: absolute; inset: auto 10% 0; height: 3px; background: currentColor }
 h1 { margin: 0; padding-block: 20px; font-size: 23px }
 header h1 { font-size: 18px; text-align:center; padding: 10px 0; grid-column: 2 }
-.voltar { display: flex; align-items: center; min-height: 46px; padding-left: 14px; gap: 7px; color: var(--destaque) }
+.voltar { display: flex; align-items: center; min-height:var(--altura-barra); padding-left: 14px; gap: 7px; color: var(--destaque) }
 .voltar::before { content:""; width:9px; height:9px; border-left:2px solid; border-bottom:2px solid; transform:rotate(45deg) }
 h2 {
   margin: 25px 0 10px;
@@ -46,45 +69,45 @@ h2 {
   font-weight: 700; text-transform: uppercase;
 }
 section + section h2 { margin-top: 30px }
-.grelha { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap: 2px }
+.grelha { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:var(--espaco-grade) }
 .caixa {
   aspect-ratio: 1; display:flex; align-items:center; justify-content:center;
-  background:#343a42; color: #f7f9fc;
+  background:var(--caixa); color: var(--texto);
   font-size:clamp(14px,3.95vw,20px);
   font-variant-numeric:tabular-nums;
 }
 section .caixa { justify-content:flex-start; padding-left:16% }
-a.caixa:active { background:#344f68 }
+a.caixa:active { background:var(--pressionado) }
 nav {
   position: fixed; bottom:0; left:0; right:0; z-index:2;
   display:flex; justify-content:center;
-  background:#22272e; border-top: 1px solid #3d4650;
+  background:var(--barra); border-top: 1px solid var(--borda-barra);
   padding-bottom:var(--base);
 }
-nav a { width:min(33.333%,200px); display:grid; justify-items:center; gap:5px; padding:9px 0 8px; color:#e4ebf3; font-size:12px }
-nav a[aria-current] { color:var(--destaque); background:#1c354c }
+nav a { width:min(33.333%,200px); display:grid; justify-items:center; gap:5px; padding:9px 0 8px; color:var(--rotulo); font-size:12px }
+nav a[aria-current] { color:var(--destaque); background:var(--aba-ativa) }
 svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round }
-p { color:#b9c4d0; line-height:1.55; margin:0 }
+p { color:var(--secundario); line-height:1.55; margin:0 }
 
 button { font:inherit; color:inherit; border:0; padding:0; background:none; cursor:pointer; touch-action:manipulation }
 header {grid-template-columns:24% 52% 24%}
-header button {height:46px; font-size:22px; color:var(--destaque)}
-[data-estado="1"] {background:#ae5014}
-[data-estado="2"] {background:#237650}
+header button {height:var(--altura-barra); font-size:22px; color:var(--destaque)}
+[data-estado="1"] {background:var(--progresso)}
+[data-estado="2"] {background:var(--concluido)}
 button.caixa { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none }
 button.caixa[aria-pressed=true] {outline:3px solid var(--destaque);outline-offset:-3px}
 button:active {opacity:.78}
 .acoes {display:flex;align-items:center;justify-content:space-between}
 .acoes button, .selecao button {color:var(--destaque);min-height:44px;font-size:15px}
 .acoes button {margin-top:14px}
-.selecao {position:fixed; bottom:0; left:0; right:0; z-index:4; background:#22272e;display:flex;align-items:center;justify-content:space-around;padding:9px 0 calc(9px + var(--base))}
+.selecao {position:fixed; bottom:0; left:0; right:0; z-index:4; background:var(--barra);display:flex;align-items:center;justify-content:space-around;padding:9px 0 calc(9px + var(--base))}
 .selecao[hidden],nav[hidden]{display:none}
-dialog {width:min(92%,390px); color:inherit; background:#20272f; border:1px solid #424d59; padding:19px; border-radius:17px}
-dialog::backdrop {background:#000a}
+dialog {width:min(92%,390px); color:inherit; background:var(--dialogo); border:1px solid var(--borda-dialogo); padding:19px; border-radius:17px}
+dialog::backdrop {background:var(--sombra)}
 dialog h2 {margin:0 0 15px;text-transform:none;font-size:20px}
 dialog label {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0;font-size:15px}
 dialog input {font:inherit; min-width:0; accent-color:var(--destaque)}
-dialog button {display:block; width:100%; min-height:46px; margin-top:8px;border-radius:8px;background:#37424e}
+dialog button {display:block; width:100%; min-height:var(--altura-barra); margin-top:8px;border-radius:8px;background:var(--botao)}
 dialog button:last-child {color:var(--destaque); background:none}
 .topo-livros + p {margin-top:24px}
 .dia {position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--destaque);font-weight:600;white-space:nowrap}
@@ -92,19 +115,19 @@ dialog button:last-child {color:var(--destaque); background:none}
 .dia:focus-within {outline:1px solid var(--destaque);outline-offset:2px}
 @media (max-width:380px) {dialog label {flex-wrap:wrap;gap:0 6px}}
 
-header h1:only-child {min-height:46px;line-height:26px;color:var(--destaque)}
+header h1:only-child {min-height:var(--altura-barra);line-height:26px;color:var(--destaque)}
 .registros .caixa {aspect-ratio:auto;min-height:56px;padding:0 6px;justify-content:center;grid-column:span 2}
 .dica {margin-top:14px;font-size:15px}
-.arquivos {display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.arquivos button {display:grid;gap:12px;justify-items:start;padding:17px;background:#343a42}
+.arquivos {display:grid;grid-template-columns:1fr 1fr;gap:var(--espaco-grade)}
+.arquivos button {display:grid;gap:12px;justify-items:start;padding:17px;background:var(--caixa)}
 .arquivos svg {color:var(--destaque)}
-.ultima,#apagar {display:block;width:100%;padding:16px;text-align:left;background:#22272e;color:#f7f9fc}
-#apagar {color:#ffacaa;background:#392427}
-#salvarDia {background:#165d98}
-.registros .caixa {background:#262e37;gap:clamp(5px,2vw,10px)}
+.ultima,#apagar {display:block;width:100%;padding:16px;text-align:left;background:var(--barra);color:var(--texto)}
+#apagar {color:var(--perigo);background:var(--fundo-perigo)}
+#salvarDia {background:var(--confirmar)}
+.registros .caixa {background:var(--registro);gap:clamp(5px,2vw,10px)}
 .registros .caixa::before {
   content:"";width:6px;height:11px;flex:none;
   border:solid var(--destaque);border-width:0 2px 2px 0;
   transform:translateY(-2px) rotate(45deg);
 }
-.registros .caixa:active {background:#344f68}
+.registros .caixa:active {background:var(--pressionado)}

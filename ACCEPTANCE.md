@@ -27,3 +27,5 @@ Testes do modelo de dados com Node.js 24: executar `node --test` na pasta do pro
 - CA19 — Abrir duas abas, alterar na primeira e tentar gravar na segunda. A segunda deve solicitar recarga sem sobrescrever o progresso.
 
 - CA20 — Comparar os títulos Leitura bíblica, Histórico e Backup. Devem ter a mesma altura, cor e tipografia. Rolar a lista e verificar se título e filtros seguem visíveis sem sobreposição. Conferir também um filtro vazio e o retorno de um livro.
+- CA21 — Abrir com internet, verificar “Disponível offline” em Backup, fechar a aba e reabrir a mesma URL sem rede. Marcar um capítulo, recarregar e consultar o histórico. Repetir no Safari do iPhone.
+- CA22 — Ao publicar uma versão nova, aguardar a preparação online e fechar todas as abas do app. Reabrir e conferir versão, disponibilidade offline e progresso anterior.

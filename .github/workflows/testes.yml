@@ -30,10 +30,15 @@ jobs:
       - run: node --test
       - name: Conferir arquivos do site
         run: |
-          for f in index.html style.css app.js livros.js leitura.js storage.js; do
+          for f in index.html style.css app.js livros.js leitura.js storage.js sw.js; do
             test -s "$f"
           done
           node --check app.js
+          node --check sw.js
+      - name: Testar no Chrome sem rede
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright-core@1.56.1
+          node validar-offline.mjs
 
   preparar:
     needs: testes
@@ -64,7 +69,7 @@ jobs:
         if: steps.pages.outputs.origem == 'workflow'
         run: |
           mkdir public
-          cp index.html style.css app.js livros.js leitura.js storage.js public/
+          cp index.html style.css app.js livros.js leitura.js storage.js sw.js public/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.pages.outputs.origem == 'workflow'
         with:

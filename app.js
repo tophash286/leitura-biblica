@@ -49,6 +49,42 @@ function telaHistorico(){
     '<h2>Leituras concluídas</h2><p>Os capítulos concluídos aparecerão aqui, agrupados por dia.</p>');
 }
 const versaoApp=new URL(import.meta.url).searchParams.get('v');
+let estadoOffline='Preparando acesso offline…';
+function mostrarOffline(texto){
+  estadoOffline=texto;
+  const campo=painel.querySelector('#offline');
+  if(campo) campo.textContent=texto;
+}
+async function prepararOffline(){
+  const falha='Acesso offline indisponível. Reabra com internet para tentar novamente.';
+  const servico=window.navigator?.serviceWorker;
+  if(!servico) return mostrarOffline(falha);
+  try{
+    const registro=await servico.register('./sw.js',{updateViaCache:'none'});
+    const atualizar=()=>mostrarOffline('Atualização pronta. Feche as abas do app e abra novamente.');
+    if(registro.waiting) return atualizar();
+    function acompanhar(){
+      const novo=registro.installing;
+      if(!novo) return;
+      novo.addEventListener('statechange',()=>{
+        if(novo.state==='redundant' && !registro.active) mostrarOffline(falha);
+        if(novo.state==='installed' && registro.active) atualizar();
+      });
+    }
+    registro.addEventListener('updatefound',acompanhar);
+    acompanhar();
+    const ativo=(await servico.ready).active;
+    const canal=new MessageChannel();
+    const limite=setTimeout(()=>mostrarOffline(falha),10000);
+    canal.port1.onmessage=({data})=>{
+      clearTimeout(limite);
+      canal.port1.close();
+      if(registro.waiting) return atualizar();
+      mostrarOffline(data===versaoApp?'Disponível offline':falha);
+    };
+    ativo.postMessage('verificar',[canal.port2]);
+  }catch{mostrarOffline(falha)}
+}
 function telaBackup(){
   return `${cabecalho('Backup')}
     <section><h2>Cópia de segurança</h2>
@@ -61,7 +97,7 @@ function telaBackup(){
     <p class="ultima">${dados.ultimaExportacao?formatar(dados.ultimaExportacao):'Nenhuma exportação'}</p>
     <p class="dica">Lembrete ao abrir após 30 dias. Confira se a cópia ficou salva no iCloud Drive.</p></section>
     <section><h2>Dados neste dispositivo</h2><button id="apagar">Apagar todo o progresso</button></section>
-    <section><h2>Versão do app</h2><p class="ultima">${versaoApp?'v'+versaoApp:'Desenvolvimento'}</p></section>`;
+    <section><h2>Versão do app</h2><p class="ultima">${versaoApp?'v'+versaoApp:'Desenvolvimento'}</p><p id="offline" class="dica" role="status">${estadoOffline}</p></section>`;
 }
 async function exportar(){
   if(bloqueado) return alert('Não há dados válidos para exportar.');
@@ -296,3 +332,5 @@ window.addEventListener('hashchange',navegar);
 navegar();
 
 if(!bloqueado && lembrar(dados) && confirm('Já passaram 30 dias ou mais. Abrir Backup para salvar uma cópia do progresso?')) location.hash='#backup';
+
+prepararOffline();
